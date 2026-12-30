@@ -19,7 +19,7 @@ import {
 } from "../../apps/research-workstation/src/index";
 import syntheticCases from "../../data/synthetic/synthetic-cases.json";
 
-describe("FENOTIPE Research Platform — Bilingual UI & Scientific Integration (v0.4.0)", () => {
+describe("FENOTIPE Research Platform — Bilingual UI & Scientific Integration (v0.4.1)", () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.location.hash = "#/";
@@ -63,7 +63,7 @@ describe("FENOTIPE Research Platform — Bilingual UI & Scientific Integration (
       "Research Findings",
       "Interactive Demonstration",
       "Synthesis & Novelty",
-      "Validation & Provenance",
+      "Validation & Limitations",
       "Research References",
       "Overview",
     ];
@@ -101,7 +101,7 @@ describe("FENOTIPE Research Platform — Bilingual UI & Scientific Integration (
   });
 });
 
-describe("FENOTIPE Unified Landing Page & Global Navigation (v0.4.0)", () => {
+describe("FENOTIPE Unified Landing Page & Global Navigation (v0.4.1)", () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.location.hash = "";
@@ -171,7 +171,7 @@ describe("FENOTIPE Operational Public Synthetic Research Workstation (Compile-Ti
     expect(WORKSTATION_OPERATIONAL_STATUS).toBe(PUBLIC_SYNTHETIC_WORKSTATION_STATUS);
     expect(WORKSTATION_OPERATIONAL_STATUS).toBe("OPERATIONAL_PUBLIC_SYNTHETIC_ONLY");
     expect(WORKSTATION_FOUNDATION_METADATA.baselineVersion).toBe("FENOTIPE-LOCKED-v3.0-2026-12-26");
-    expect(WORKSTATION_FOUNDATION_METADATA.releaseVersion).toBe("0.4.0-academic-refinement");
+    expect(WORKSTATION_FOUNDATION_METADATA.releaseVersion).toBe("0.4.1-ui-refinement");
     expect(WORKSTATION_MODULES.length).toBe(11);
 
     render(<PublicWorkstationApp />);
@@ -241,7 +241,7 @@ describe("FENOTIPE Operational Public Synthetic Research Workstation (Compile-Ti
     const jsonText = generateResearchReportJson(ctxEn);
     const parsed = JSON.parse(jsonText);
     expect(parsed.baseline_version).toBe("FENOTIPE-LOCKED-v3.0-2026-12-26");
-    expect(parsed.release_version).toBe("0.4.0-academic-refinement");
+    expect(parsed.release_version).toBe("0.4.1-ui-refinement");
     expect(parsed.computed_assessment.study1.calibratedLvefPct).toBe(evalRes.study1.calibratedLvefPct);
     expect(parsed.computed_assessment.study2.probMrGe3).toBe(evalRes.study2.probMrGe3);
     expect(parsed.computed_assessment.study3.scores.F1).toBe(evalRes.study3.scores?.F1);
@@ -271,5 +271,116 @@ describe("FENOTIPE Operational Public Synthetic Research Workstation (Compile-Ti
     expect(pdfIdText.slice(-32)).toContain("%%EOF");
     expect(pdfIdText).toContain("LAPORAN RINGKASAN PENELITIAN KOMPUTASIONAL");
     expect(pdfId.length).toBeGreaterThan(2500);
+  });
+});
+
+describe("FENOTIPE Targeted UI & Academic Presentation Refinements (v0.4.1-ui-refinement)", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.location.hash = "#/";
+    window.scrollTo = vi.fn();
+  });
+
+  it("preserves all 24 Cohort Characteristics rows, group subheaders, footnotes, and Expand Table modal on DatasetPage", () => {
+    render(<App />);
+    const nav = screen.getByRole("navigation", { name: /Primary Research Navigation/i });
+    fireEvent.click(within(nav).getByRole("button", { name: /Dataset & Population/i }));
+
+    const tableSection = document.getElementById("ds-baseline");
+    expect(tableSection).not.toBeNull();
+    const tbody = tableSection!.querySelector("tbody");
+    expect(tbody).not.toBeNull();
+    // 24 data rows + 6 clinical group subheader rows = 30 rows
+    const dataRows = Array.from(tbody!.querySelectorAll("tr")).filter((tr) => !tr.classList.contains("fn-table-group-row"));
+    expect(dataRows.length).toBe(24);
+    expect(tableSection!.textContent).toContain("Abbreviations and units:");
+
+    // Open Expand Table modal and close via Escape
+    const expandBtn = within(tableSection!).getByRole("button", { name: /Expand cohort characteristics table/i });
+    fireEvent.click(expandBtn);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("removes Approved Downloadable Research Files on LibraryPage and Technical Provenance section on ValidationPage", () => {
+    render(<App />);
+    const nav = screen.getByRole("navigation", { name: /Primary Research Navigation/i });
+
+    fireEvent.click(within(nav).getByRole("button", { name: /Research References/i }));
+    expect(screen.queryByText(/Approved Downloadable Research Files|Berkas Penelitian yang Dapat Diunduh/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Download RIS|Unduh RIS|Download BibTeX|Unduh BibTeX/i)).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Academic Citation Guidance/i).length).toBeGreaterThan(0);
+
+    fireEvent.click(within(nav).getByRole("button", { name: /Validation & Limitations/i }));
+    expect(
+      screen.queryByText(
+        /Technical Provenance and Computational Reproducibility Information|Informasi Provenans Teknis dan Reproduksibilitas Komputasional/i,
+      ),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Validation Status Across Research Dimensions/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Methodological Limitations and Ethical Governance/i).length).toBeGreaterThan(0);
+  });
+
+  it("supports reusable InteractiveFigureViewer with Zoom In, Zoom Out, Reset, Fit, Fullscreen, and Escape close", () => {
+    render(<App />);
+    const nav = screen.getByRole("navigation", { name: /Primary Research Navigation/i });
+    fireEvent.click(within(nav).getByRole("button", { name: /Dataset & Population/i }));
+
+    const openButtons = screen.getAllByRole("button", { name: /^Enlarge /i });
+    expect(openButtons.length).toBeGreaterThan(0);
+    fireEvent.click(openButtons[0]);
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    expect(within(dialog).getByText("100%")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: /Zoom in/i }));
+    expect(within(dialog).getByText("125%")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: /Zoom out/i }));
+    expect(within(dialog).getByText("100%")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: /Zoom in/i }));
+    fireEvent.click(within(dialog).getByRole("button", { name: /Reset/i }));
+    expect(within(dialog).getByText("100%")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: /Fit/i }));
+    expect(within(dialog).getByText("100%")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: /Fullscreen/i }));
+    expect(dialog.querySelector(".fn-lightbox-expanded")).not.toBeNull();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("renders seven-part structured Core Mathematical Formulations in Workstation Module 11 (EN & ID)", () => {
+    render(<PublicWorkstationApp />);
+    const wsNav = screen.getByRole("navigation", { name: /^Workstation Module Navigation$/i });
+    fireEvent.click(within(wsNav).getByRole("button", { name: /M11/i }));
+
+    const eqSection = document.getElementById("ws-core-equations");
+    expect(eqSection).not.toBeNull();
+    const cards = eqSection!.querySelectorAll(".fn-eq-card");
+    expect(cards.length).toBe(6);
+    expect(eqSection!.textContent).toContain("A. Equation Name:");
+    expect(eqSection!.textContent).toContain("B. Mathematical Equation");
+    expect(eqSection!.textContent).toContain("C. Symbol Definitions");
+    expect(eqSection!.textContent).toContain("D. Mathematical Explanation");
+    expect(eqSection!.textContent).toContain("E. Clinical or Statistical Interpretation");
+    expect(eqSection!.textContent).toContain("F. Role in the Research");
+    expect(eqSection!.textContent).toContain("G. Assumptions and Limitations");
+
+    // Switch to Bahasa Indonesia and verify Indonesian seven-part labels
+    fireEvent.click(screen.getByRole("button", { name: "ID" }));
+    expect(eqSection!.textContent).toContain("A. Nama Persamaan:");
+    expect(eqSection!.textContent).toContain("B. Persamaan Matematis");
+    expect(eqSection!.textContent).toContain("C. Definisi Simbol");
+    expect(eqSection!.textContent).toContain("D. Penjelasan Matematis");
+    expect(eqSection!.textContent).toContain("E. Interpretasi Klinis atau Statistik");
+    expect(eqSection!.textContent).toContain("F. Peran dalam Penelitian");
+    expect(eqSection!.textContent).toContain("G. Asumsi dan Keterbatasan");
   });
 });

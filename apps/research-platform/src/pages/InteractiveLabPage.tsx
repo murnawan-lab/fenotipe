@@ -14,7 +14,7 @@ import {
   getClinicalParamLabel,
   getClinicalParamMeta,
 } from "@fenotipe/data-schema";
-import { MetricTile, ResearchUseCallout, SectionHeader, StatusBadge } from "@fenotipe/ui";
+import { MetricTile, ResearchUseCallout, SectionHeader, StatusBadge, ZoomableVisual } from "@fenotipe/ui";
 import { BullsEye17Chart, ContinuousPhenotypeProfileChart } from "@fenotipe/visualization";
 
 function localizeEngineMessage(msg: string, locale: Locale): string {
@@ -325,7 +325,13 @@ export function InteractiveLabPage() {
               "Klik segmen miokardium mana pun untuk mengubah skor gerak dindingnya (1 = normal hingga 5 = aneurismal, atau tidak tervisualisasi). Indeks regional turunan dihitung ulang secara langsung.",
             )}
           </p>
-          <BullsEye17Chart mode="editor" scores={input.segments_17} onScoreChange={updateSegment} locale={locale} />
+          <ZoomableVisual
+            title={t("Interactive 17-Segment Regional Wall-Motion Bull's-Eye", "Bull's-Eye Gerak Dinding Regional 17 Segmen Interaktif")}
+            locale={locale}
+            clickCanvasToOpen={false}
+          >
+            <BullsEye17Chart mode="editor" scores={input.segments_17} onScoreChange={updateSegment} locale={locale} />
+          </ZoomableVisual>
           <div className="fn-metrics-grid" style={{ marginTop: 14, marginBottom: 0 }}>
             <MetricTile
               label={t("Visualized Segments", "Segmen Tervisualisasi")}
@@ -554,7 +560,13 @@ export function InteractiveLabPage() {
           </h3>
           {result.study3.eligible && result.study3.scores ? (
             <>
-              <ContinuousPhenotypeProfileChart scores={result.study3.scores} labels={factorNames} locale={locale} />
+              <ZoomableVisual
+                title={t("Continuous Four-Dimension Phenotypic Profile", "Profil Fenotipik Kontinu Empat Dimensi")}
+                locale={locale}
+                clickCanvasToOpen={true}
+              >
+                <ContinuousPhenotypeProfileChart scores={result.study3.scores} labels={factorNames} locale={locale} />
+              </ZoomableVisual>
               <p style={{ fontSize: 12.6, marginTop: 10, marginBottom: 0 }}>
                 {t(
                   "Each coordinate represents a continuous latent dimension anchored to the development cohort mean (0.0 standard deviations), where higher positive scores indicate greater deviation along that anatomical-physiological axis. No discrete cluster labels or diagnostic cutoffs are imposed.",

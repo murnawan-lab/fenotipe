@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import { Expand } from "lucide-react";
 import { useI18n } from "@fenotipe/internationalization";
 import { AGGREGATE_EVIDENCE } from "@fenotipe/research-evidence";
 import {
@@ -8,7 +9,14 @@ import {
   formatLocaleNumber,
   getClinicalParamLabel,
 } from "@fenotipe/data-schema";
-import { FigureFrame, MetricTile, PageToc, ResearchUseCallout, SectionHeader } from "@fenotipe/ui";
+import {
+  ExpandableTableModal,
+  FigureFrame,
+  MetricTile,
+  PageToc,
+  ResearchUseCallout,
+  SectionHeader,
+} from "@fenotipe/ui";
 import {
   AnnualVolumeChart,
   CohortOverlapDiagram,
@@ -17,9 +25,19 @@ import {
   ValveDocumentationChart,
 } from "@fenotipe/visualization";
 
+const COHORT_GROUP_BREAKS: Record<string, { en: string; id: string }> = {
+  "Examinations, n": { en: "Cohort Size & Demographics", id: "Ukuran Kohort & Demografi" },
+  "LVEF primary, %, med [IQR]": { en: "Left Ventricular Systolic Function & Regional Mechanics", id: "Fungsi Sistolik & Mekanika Regional Ventrikel Kiri" },
+  "LVIDd, mm, med [IQR]": { en: "Left Ventricular Geometry & Remodeling", id: "Geometri & Remodeling Ventrikel Kiri" },
+  "LA dim, mm, med [IQR]": { en: "Left Atrium, Right Ventricle & Diastolic Filling", id: "Atrium Kiri, Ventrikel Kanan & Pengisian Diastolik" },
+  "MR>=3 (mod-sev/sev), n (% known)": { en: "Documented Valvular Regurgitation", id: "Regurgitasi Katup Terdokumentasi" },
+  "CAD/ACS dx, n (%)": { en: "Documented Clinical Diagnoses", id: "Diagnosis Klinis Terdokumentasi" },
+};
+
 export function DatasetPage() {
   const { locale, t } = useI18n();
   const isId = locale === "id";
+  const [cohortExpanded, setCohortExpanded] = useState(false);
   const ds = AGGREGATE_EVIDENCE.dataset;
   const cc = AGGREGATE_EVIDENCE.cohortCharacteristics;
   const tiersEx = ds.linkage_tiers_examinations;
@@ -254,34 +272,110 @@ export function DatasetPage() {
             "Tabel berikut merangkum karakteristik demografis, geometri ruang jantung, fungsi sistolik dan diastolik, temuan katup, serta diagnosis terdokumentasi pada himpunan pengembangan (2019–2024) dan evaluasi temporal (2025–2026) ketiga komponen. Median LVEF yang lebih rendah (40–41%) dan prevalensi penyakit jantung koroner yang lebih tinggi (61,8–69,0%) pada Komponen I dibandingkan Komponen II dan III (median LVEF primer 58–62%) mencerminkan indikasi klinis pemeriksaan Biplane Simpson.",
           )}
         </p>
-        <div className="fn-table-scroll">
-          <table className="fn-table">
-            <thead>
-              <tr>
-                <th>{t("Characteristic", "Karakteristik")}</th>
-                <th className="fn-num">{t("Comp. I Dev", "Komp. I Dev")}</th>
-                <th className="fn-num">{t("Comp. I Eval", "Komp. I Eval")}</th>
-                <th className="fn-num">{t("Comp. II Dev", "Komp. II Dev")}</th>
-                <th className="fn-num">{t("Comp. II Eval", "Komp. II Eval")}</th>
-                <th className="fn-num">{t("Comp. III Dev", "Komp. III Dev")}</th>
-                <th className="fn-num">{t("Comp. III Eval", "Komp. III Eval")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cc.map((row) => (
-                <tr key={row.characteristic}>
-                  <td><strong>{formatCohortCharacteristic(row.characteristic, locale)}</strong></td>
-                  <td className="fn-num">{formatAggregateCell(row.S1_DEV, locale)}</td>
-                  <td className="fn-num">{formatAggregateCell(row.S1_EVAL_1624, locale)}</td>
-                  <td className="fn-num">{formatAggregateCell(row.S2_DEV, locale)}</td>
-                  <td className="fn-num">{formatAggregateCell(row.S2_EVAL, locale)}</td>
-                  <td className="fn-num">{formatAggregateCell(row.S3_V14_DEV, locale)}</td>
-                  <td className="fn-num">{formatAggregateCell(row.S3_V14_EVAL, locale)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+
+        {(() => {
+          const cohortFootnote = t(
+            "Abbreviations and units: med [IQR] = median and interquartile range; LVEF = left ventricular ejection fraction (%); WMSI = 17-segment Wall Motion Score Index (computed when ≥12 segments are validly scored); LVIDd / LVIDs = left ventricular internal end-diastolic / end-systolic diameter (mm); LVMI = hospital-recorded left ventricular mass index (g/m²); RWT = relative wall thickness (ratio); LA = left atrial anteroposterior dimension (mm); TAPSE = tricuspid annular plane systolic excursion (cm); E/e′ and E/A = mitral Doppler diastolic ratios; DT = mitral E-wave deceleration time (ms); MR / TR = documented mitral / tricuspid regurgitation grade; CAD/ACS = coronary artery disease / acute coronary syndrome; HF = heart failure; HHD/HTN = hypertensive heart disease / hypertension; AF = atrial fibrillation. Percentages for sex and valve status use known-status denominators.",
+            "Singkatan dan satuan: median [IQR] = nilai tengah dan rentang antarkuartil; LVEF = fraksi ejeksi ventrikel kiri (%); WMSI = Indeks Skor Gerak Dinding 17 segmen (dihitung apabila ≥12 segmen terskor valid); LVIDd / LVIDs = diameter internal ventrikel kiri akhir diastol / akhir sistol (mm); LVMI = indeks massa ventrikel kiri tercatat rumah sakit (g/m²); RWT = ketebalan dinding relatif (rasio); LA = dimensi anteroposterior atrium kiri (mm); TAPSE = ekskursi sistolik bidang anulus trikuspid (cm); rasio E/e′ dan E/A = rasio Doppler diastolik mitral; DT = waktu deselerasi gelombang E mitral (mdtk); MR / TR = derajat regurgitasi mitral / trikuspid terdokumentasi; PJK/SKA = penyakit jantung koroner / sindrom koroner akut; HF = gagal jantung; HHD/HTN = penyakit jantung hipertensi / hipertensi; AF = fibrilasi atrium. Persentase jenis kelamin dan katup menggunakan penyebut catatan berstatus diketahui.",
+          );
+
+          const renderCohortTable = (sticky: boolean) => (
+            <div className={`fn-table-scroll ${sticky ? "fn-table-scroll-sticky" : ""}`}>
+              <table className="fn-table fn-table-wide">
+                <thead>
+                  <tr>
+                    <th>{t("Clinical Characteristic", "Karakteristik Klinis")}</th>
+                    <th className="fn-num">
+                      {t("Comp. I Dev", "Komp. I Peng.")}
+                      <span className="fn-th-sub">2019–2024</span>
+                    </th>
+                    <th className="fn-num">
+                      {t("Comp. I Eval", "Komp. I Eval.")}
+                      <span className="fn-th-sub">2025–2026</span>
+                    </th>
+                    <th className="fn-num">
+                      {t("Comp. II Dev", "Komp. II Peng.")}
+                      <span className="fn-th-sub">2019–2024</span>
+                    </th>
+                    <th className="fn-num">
+                      {t("Comp. II Eval", "Komp. II Eval.")}
+                      <span className="fn-th-sub">2025–2026</span>
+                    </th>
+                    <th className="fn-num">
+                      {t("Comp. III Dev", "Komp. III Peng.")}
+                      <span className="fn-th-sub">2019–2024</span>
+                    </th>
+                    <th className="fn-num">
+                      {t("Comp. III Eval", "Komp. III Eval.")}
+                      <span className="fn-th-sub">2025–2026</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cc.map((row) => {
+                    const grp = COHORT_GROUP_BREAKS[row.characteristic];
+                    return (
+                      <React.Fragment key={row.characteristic}>
+                        {grp && (
+                          <tr className="fn-table-group-row">
+                            <td colSpan={7}>
+                              <span className="fn-table-group-label">{isId ? grp.id : grp.en}</span>
+                            </td>
+                          </tr>
+                        )}
+                        <tr>
+                          <td><strong>{formatCohortCharacteristic(row.characteristic, locale)}</strong></td>
+                          <td className="fn-num">{formatAggregateCell(row.S1_DEV, locale)}</td>
+                          <td className="fn-num">{formatAggregateCell(row.S1_EVAL_1624, locale)}</td>
+                          <td className="fn-num">{formatAggregateCell(row.S2_DEV, locale)}</td>
+                          <td className="fn-num">{formatAggregateCell(row.S2_EVAL, locale)}</td>
+                          <td className="fn-num">{formatAggregateCell(row.S3_V14_DEV, locale)}</td>
+                          <td className="fn-num">{formatAggregateCell(row.S3_V14_EVAL, locale)}</td>
+                        </tr>
+                      </React.Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          );
+
+          return (
+            <>
+              <div className="fn-table-toolbar">
+                <span className="fn-table-scroll-hint">
+                  {t(
+                    "First column stays fixed while scrolling horizontally; all 24 baseline variables preserved.",
+                    "Kolom pertama tetap tersemat saat digulir mendatar; seluruh 24 variabel dasar dipertahankan.",
+                  )}
+                </span>
+                <button
+                  type="button"
+                  className="fn-viewer-btn"
+                  onClick={() => setCohortExpanded(true)}
+                  aria-label={t("Expand cohort characteristics table", "Perluas tabel karakteristik kohort")}
+                >
+                  <Expand size={13} aria-hidden="true" />
+                  <span>{t("Expand Table", "Perluas Tabel")}</span>
+                </button>
+              </div>
+              {renderCohortTable(true)}
+              <p className="fn-table-footnote">{cohortFootnote}</p>
+              <ExpandableTableModal
+                open={cohortExpanded}
+                onClose={() => setCohortExpanded(false)}
+                title={t(
+                  "Demographic, Clinical, and Echocardiographic Characteristics by Analytical Cohort",
+                  "Karakteristik Demografis, Klinis, dan Ekokardiografi Berdasarkan Kohort Analitik",
+                )}
+                footnote={cohortFootnote}
+                locale={locale}
+              >
+                {renderCohortTable(false)}
+              </ExpandableTableModal>
+            </>
+          );
+        })()}
       </section>
 
       {/* 4. Data Completeness, Missingness & Strict Valve Documentation */}

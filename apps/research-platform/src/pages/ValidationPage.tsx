@@ -1,15 +1,11 @@
 import React from "react";
 import { useI18n } from "@fenotipe/internationalization";
-import { RESEARCH_IDENTITY, VALIDATION_STATUS_SUMMARY } from "@fenotipe/research-evidence";
-import { MODEL_MANIFEST } from "@fenotipe/scientific-engine";
-import { formatLocaleInt } from "@fenotipe/data-schema";
+import { RESEARCH_IDENTITY } from "@fenotipe/research-evidence";
 import { MetricTile, ResearchUseCallout, SectionHeader, StatusBadge } from "@fenotipe/ui";
-import parityReport from "../../../../tests/parity/parity_verification_report.json";
 
 export function ValidationPage() {
   const { locale, t } = useI18n();
   const isId = locale === "id";
-  const vs = VALIDATION_STATUS_SUMMARY;
 
   return (
     <article>
@@ -219,66 +215,6 @@ export function ValidationPage() {
           "Paritas komputasional dan reproduksibilitas temporal memastikan ketepatan matematis di dalam arsip satu pusat ini, bukan merupakan validasi klinis tersamar, validasi eksternal multisenter, ataupun izin penerapan pada pelayanan pasien.",
         )}
       />
-
-      {/* 3. Dedicated Technical Provenance & Reproducibility Information (Isolated from Main Academic Prose) */}
-      <section className="fn-panel">
-        <details className="fn-details-academic">
-          <summary>
-            {t(
-              "Technical Provenance and Computational Reproducibility Information (For Reviewers and Methodologists)",
-              "Informasi Provenans Teknis dan Reproduksibilitas Komputasional (Untuk Penelaah dan Metodolog)",
-            )}
-          </summary>
-          <div style={{ marginTop: 14 }}>
-            <p style={{ fontSize: 13 }}>
-              {t(
-                "This collapsible technical record consolidates locked research baseline identifiers, computational verification counts, numerical parity diagnostics, and cryptographic artifact digests for independent auditability without cluttering clinical prose.",
-                "Catatan teknis lipat ini menghimpun pengenal baseline penelitian terkunci, rincian verifikasi komputasional, diagnostik paritas numerik, serta ringkasan kriptografis artefak model demi auditabilitas independen tanpa mengganggu alur baca klinis.",
-              )}
-            </p>
-            <div className="fn-table-scroll">
-              <table className="fn-table">
-                <thead>
-                  <tr>
-                    <th>{t("Provenance Field", "Bidang Provenans")}</th>
-                    <th>{t("Verified Record", "Catatan Terverifikasi")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>{t("Locked Research Baseline", "Baseline Penelitian Terkunci")}</strong></td>
-                    <td><code>{RESEARCH_IDENTITY.baselineVersion}</code></td>
-                  </tr>
-                  <tr>
-                    <td><strong>{t("Computational Audit Decision", "Keputusan Audit Komputasional")}</strong></td>
-                    <td>{vs.icrDecision} ({vs.auditDate})</td>
-                  </tr>
-                  <tr>
-                    <td><strong>{t("Verification Item Breakdown", "Rincian Butir Verifikasi")}</strong></td>
-                    <td>
-                      {formatLocaleInt(vs.totalVerificationItems, locale)} {t("total items", "butir total")}: {vs.strictPass} {t("strict pass", "lulus ketat")}, {vs.passWithExplainedNumericalDifference} {t("explained minor numerical difference", "perbedaan numerik minor terjelaskan")}, {vs.strictToleranceAndEditorialFlagsResolved} {t("resolved flags", "catatan terselesaikan")}, {vs.notVerifiedSourceBoundary} {t("source recalculation boundaries", "batas rekalkulasi sumber")}, {vs.pendingHumanClinicalAdjudication} {t("pending human adjudication", "menunggu adjudikasi klinisi")}.
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>{t("Numerical Implementation Parity", "Paritas Implementasi Numerik")}</strong></td>
-                    <td>
-                      {t("Overall max absolute difference", "Selisih absolut maksimum keseluruhan")}: <code>{parityReport.overall_max_abs_diff.toExponential(2)}</code> ({parityReport.fixtures_evaluated} {t("fixtures", "kasus uji")}; C1 Ridge: <code>{parityReport.max_abs_diff.study1_ridge_lvef.toExponential(2)}</code>, C1 Logit: <code>{parityReport.max_abs_diff.study1_logit_lt40_prob.toExponential(2)}</code>, C2 Logit: <code>{parityReport.max_abs_diff.study2_logit_mr_prob.toExponential(2)}</code>, C3 EFA: <code>{parityReport.max_abs_diff.study3_efa_scores.toExponential(2)}</code>).
-                    </td>
-                  </tr>
-                  {MODEL_MANIFEST.models.map((m) => (
-                    <tr key={m.id}>
-                      <td><code>{m.id}</code> (C{m.component})</td>
-                      <td style={{ fontSize: 12 }}>
-                        {m.n_features} {t("features", "fitur")} · {t("hyperparameters", "hiperparameter")}: <code>{JSON.stringify(m.verified_hyperparameters)}</code> · SHA-256: <code>{m.source_joblib_sha256.slice(0, 16)}…</code>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </details>
-      </section>
     </article>
   );
 }

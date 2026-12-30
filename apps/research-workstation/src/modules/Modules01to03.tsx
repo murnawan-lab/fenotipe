@@ -13,7 +13,7 @@ import {
 } from "@fenotipe/data-schema";
 import { useI18n } from "@fenotipe/internationalization";
 import { BullsEye17Chart } from "@fenotipe/visualization";
-import { MetricTile, ResearchUseCallout, SectionHeader, StatusBadge } from "@fenotipe/ui";
+import { MetricTile, ResearchUseCallout, SectionHeader, StatusBadge, ZoomableVisual } from "@fenotipe/ui";
 import { WORKSTATION_MODULES } from "../contracts/workstation-contracts";
 import { SYNTHETIC_CASES, useWorkstation } from "./WorkstationContext";
 
@@ -575,12 +575,19 @@ export function Module03WallMotion() {
             <button type="button" className="fn-btn-outline" onClick={() => setPreset("clear")}>{t("Clear All", "Kosongkan Semua")}</button>
           </div>
 
-          <BullsEye17Chart
-            mode="editor"
-            scores={ws.input.segments_17}
-            onScoreChange={ws.updateSegment}
+          <ZoomableVisual
+            figureId="M03"
+            title={t("Interactive AHA 17-Segment Bull's-Eye", "Bull's-Eye 17 Segmen AHA Interaktif")}
             locale={locale}
-          />
+            clickCanvasToOpen={false}
+          >
+            <BullsEye17Chart
+              mode="editor"
+              scores={ws.input.segments_17}
+              onScoreChange={ws.updateSegment}
+              locale={locale}
+            />
+          </ZoomableVisual>
         </section>
 
         <section className="fn-panel">

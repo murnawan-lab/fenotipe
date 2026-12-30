@@ -1,6 +1,19 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import katex from "katex";
-import { AlertTriangle, CheckCircle2, Info, Maximize2, ShieldAlert, X } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Expand,
+  Info,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  Scan,
+  ShieldAlert,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 
 export function KaTeXBlock({
   tex,
@@ -123,6 +136,431 @@ export function PageToc({
   );
 }
 
+export interface InteractiveFigureViewerProps {
+  open: boolean;
+  onClose: () => void;
+  figureId?: string;
+  title: string;
+  population?: string;
+  caption?: string;
+  source?: string;
+  locale?: "en" | "id";
+  children: React.ReactNode;
+}
+
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 4.0;
+const ZOOM_STEP = 0.25;
+
+export function InteractiveFigureViewer({
+  open,
+  onClose,
+  figureId,
+  title,
+  population,
+  caption,
+  source,
+  locale = "en",
+  children,
+}: InteractiveFigureViewerProps) {
+  const isId = locale === "id";
+  const [scale, setScale] = useState(1);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [isPanning, setIsPanning] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
+  const pinchStartRef = useRef<{ dist: number; scale: number } | null>(null);
+
+  const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(z * 100) / 100));
+
+  const zoomIn = useCallback(() => setScale((s) => clampZoom(s + ZOOM_STEP)), []);
+  const zoomOut = useCallback(() => {
+    setScale((s) => {
+      const next = clampZoom(s - ZOOM_STEP);
+      if (next <= 1) setOffset({ x: 0, y: 0 });
+      return next;
+    });
+  }, []);
+  const resetZoom = useCallback(() => {
+    setScale(1);
+    setOffset({ x: 0, y: 0 });
+  }, []);
+  const fitToScreen = useCallback(() => {
+    setScale(1);
+    setOffset({ x: 0, y: 0 });
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    const next = !expanded;
+    setExpanded(next);
+    const el = cardRef.current;
+    if (typeof document !== "undefined" && el) {
+      if (next && !document.fullscreenElement && typeof el.requestFullscreen === "function") {
+        Promise.resolve(el.requestFullscreen()).catch(() => undefined);
+      } else if (!next && document.fullscreenElement && typeof document.exitFullscreen === "function") {
+        Promise.resolve(document.exitFullscreen()).catch(() => undefined);
+      }
+    }
+  }, [expanded]);
+
+  useEffect(() => {
+    if (!open) {
+      setScale(1);
+      setOffset({ x: 0, y: 0 });
+      setExpanded(false);
+      setIsPanning(false);
+      return;
+    }
+    cardRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (typeof document !== "undefined" && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => undefined);
+        }
+        onClose();
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        zoomIn();
+      } else if (e.key === "-") {
+        e.preventDefault();
+        zoomOut();
+      } else if (e.key === "0") {
+        e.preventDefault();
+        resetZoom();
+      } else if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        fitToScreen();
+      } else if (scale > 1) {
+        const step = 40;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          setOffset((o) => ({ x: o.x + step, y: o.y }));
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          setOffset((o) => ({ x: o.x - step, y: o.y }));
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          setOffset((o) => ({ x: o.x, y: o.y + step }));
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          setOffset((o) => ({ x: o.x, y: o.y - step }));
+        }
+      }
+    };
+    const onFsChange = () => {
+      if (typeof document !== "undefined" && !document.fullscreenElement) {
+        setExpanded(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("fullscreenchange", onFsChange);
+    };
+  }, [open, onClose, zoomIn, zoomOut, resetZoom, fitToScreen, scale]);
+
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!open || !vp) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.15 : -0.15;
+      setScale((s) => {
+        const next = clampZoom(s + delta);
+        if (next <= 1) setOffset({ x: 0, y: 0 });
+        return next;
+      });
+    };
+    vp.addEventListener("wheel", onWheel, { passive: false });
+    return () => vp.removeEventListener("wheel", onWheel);
+  }, [open]);
+
+  if (!open) return null;
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (scale <= 1) return;
+    if ((e.target as HTMLElement).closest("button, a, select, input")) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    setIsPanning(true);
+    dragStartRef.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isPanning || !dragStartRef.current) return;
+    setOffset({
+      x: dragStartRef.current.ox + (e.clientX - dragStartRef.current.x),
+      y: dragStartRef.current.oy + (e.clientY - dragStartRef.current.y),
+    });
+  };
+
+  const handlePointerUp = () => {
+    setIsPanning(false);
+    dragStartRef.current = null;
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      pinchStartRef.current = { dist: Math.hypot(dx, dy) || 1, scale };
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length === 2 && pinchStartRef.current) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const ratio = (Math.hypot(dx, dy) || 1) / pinchStartRef.current.dist;
+      const next = clampZoom(pinchStartRef.current.scale * ratio);
+      setScale(next);
+      if (next <= 1) setOffset({ x: 0, y: 0 });
+    }
+  };
+
+  const handleTouchEnd = () => {
+    pinchStartRef.current = null;
+  };
+
+  return (
+    <div
+      className="fn-lightbox-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onClick={onClose}
+    >
+      <div
+        ref={cardRef}
+        tabIndex={-1}
+        className={`fn-lightbox-card ${expanded ? "fn-lightbox-expanded" : ""}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="fn-lightbox-head">
+          <div style={{ minWidth: 0, flex: "1 1 260px" }}>
+            {figureId && <span className="fn-figure-id">{figureId}</span>}
+            <div className="fn-figure-title">{title}</div>
+          </div>
+          <div className="fn-lightbox-controls" role="toolbar" aria-label={isId ? "Kontrol tampilan gambar" : "Figure viewer controls"}>
+            <button
+              type="button"
+              className="fn-viewer-btn"
+              onClick={zoomOut}
+              disabled={scale <= MIN_ZOOM}
+              aria-label={isId ? "Perkecil gambar" : "Zoom out"}
+              title={isId ? "Perkecil (-)" : "Zoom out (-)"}
+            >
+              <ZoomOut size={14} aria-hidden="true" />
+            </button>
+            <span className="fn-viewer-zoom-readout" aria-live="polite">{Math.round(scale * 100)}%</span>
+            <button
+              type="button"
+              className="fn-viewer-btn"
+              onClick={zoomIn}
+              disabled={scale >= MAX_ZOOM}
+              aria-label={isId ? "Perbesar gambar" : "Zoom in"}
+              title={isId ? "Perbesar (+)" : "Zoom in (+)"}
+            >
+              <ZoomIn size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="fn-viewer-btn"
+              onClick={resetZoom}
+              aria-label={isId ? "Atur ulang pembesaran" : "Reset zoom"}
+              title={isId ? "Atur ulang (0)" : "Reset zoom (0)"}
+            >
+              <RotateCcw size={13} aria-hidden="true" />
+              <span>{isId ? "Reset" : "Reset"}</span>
+            </button>
+            <button
+              type="button"
+              className="fn-viewer-btn"
+              onClick={fitToScreen}
+              aria-label={isId ? "Sesuaikan layar" : "Fit to screen"}
+              title={isId ? "Sesuaikan layar (F)" : "Fit to screen (F)"}
+            >
+              <Scan size={13} aria-hidden="true" />
+              <span>{isId ? "Sesuaikan" : "Fit"}</span>
+            </button>
+            <button
+              type="button"
+              className="fn-viewer-btn"
+              onClick={toggleFullscreen}
+              aria-label={expanded ? (isId ? "Keluar layar penuh" : "Exit fullscreen") : (isId ? "Tampilan layar penuh" : "Fullscreen view")}
+              title={expanded ? (isId ? "Keluar layar penuh" : "Exit fullscreen") : (isId ? "Layar penuh" : "Fullscreen")}
+            >
+              {expanded ? <Minimize2 size={13} aria-hidden="true" /> : <Expand size={13} aria-hidden="true" />}
+              <span>{expanded ? (isId ? "Normal" : "Exit Full") : (isId ? "Layar Penuh" : "Fullscreen")}</span>
+            </button>
+            <button
+              type="button"
+              className="fn-viewer-btn fn-viewer-btn-close"
+              onClick={onClose}
+              aria-label={isId ? "Tutup tampilan diperbesar" : "Close viewer"}
+              title={isId ? "Tutup (Esc)" : "Close (Esc)"}
+            >
+              <X size={14} aria-hidden="true" />
+              <span>{isId ? "Tutup" : "Close"}</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          ref={viewportRef}
+          className={`fn-lightbox-viewport ${scale > 1 ? "can-pan" : ""} ${isPanning ? "is-panning" : ""}`}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        >
+          <div
+            className="fn-lightbox-stage"
+            style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }}
+          >
+            {children}
+          </div>
+        </div>
+
+        <div className="fn-lightbox-foot">
+          {caption && <div>{caption}</div>}
+          <div className="fn-lightbox-foot-meta">
+            {population && <span>{population}</span>}
+            {population && source && " · "}
+            {source && <span>{source}</span>}
+            {" · "}
+            <span>
+              {isId
+                ? "Gunakan gulir tetikus atau tombol +/- untuk memperbesar, seret untuk menggeser saat diperbesar, dan tekan Esc untuk menutup."
+                : "Use mouse wheel or +/- buttons to zoom, drag to pan when zoomed, and press Esc to close."}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ZoomableVisual({
+  title,
+  figureId,
+  caption,
+  locale = "en",
+  clickCanvasToOpen = false,
+  children,
+}: {
+  title: string;
+  figureId?: string;
+  caption?: string;
+  locale?: "en" | "id";
+  clickCanvasToOpen?: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const isId = locale === "id";
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 6 }}>
+        <button
+          type="button"
+          className="fn-zoom-btn"
+          onClick={() => setOpen(true)}
+          aria-label={isId ? `Perbesar ${title}` : `Enlarge ${title}`}
+          title={isId ? "Buka penampil visual interaktif" : "Open interactive figure viewer"}
+        >
+          <Maximize2 size={13} aria-hidden="true" />
+          <span>{isId ? "Perbesar" : "Zoom"}</span>
+        </button>
+      </div>
+      <div
+        className={clickCanvasToOpen ? "fn-figure-canvas-zoomable" : undefined}
+        onClick={
+          clickCanvasToOpen
+            ? (e) => {
+                if ((e.target as HTMLElement).closest("button, a, input, select")) return;
+                setOpen(true);
+              }
+            : undefined
+        }
+      >
+        {children}
+      </div>
+      <InteractiveFigureViewer
+        open={open}
+        onClose={() => setOpen(false)}
+        figureId={figureId}
+        title={title}
+        caption={caption}
+        locale={locale}
+      >
+        {children}
+      </InteractiveFigureViewer>
+    </div>
+  );
+}
+
+export function ExpandableTableModal({
+  open,
+  onClose,
+  title,
+  footnote,
+  locale = "en",
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  footnote?: string;
+  locale?: "en" | "id";
+  children: React.ReactNode;
+}) {
+  const isId = locale === "id";
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return (
+    <div
+      className="fn-lightbox-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onClick={onClose}
+    >
+      <div className="fn-table-modal-card" onClick={(e) => e.stopPropagation()}>
+        <div className="fn-lightbox-head">
+          <div className="fn-figure-title">{title}</div>
+          <button
+            type="button"
+            className="fn-viewer-btn fn-viewer-btn-close"
+            onClick={onClose}
+            aria-label={isId ? "Tutup tampilan tabel penuh" : "Close expanded table view"}
+          >
+            <X size={14} aria-hidden="true" />
+            <span>{isId ? "Tutup" : "Close"}</span>
+          </button>
+        </div>
+        <div className="fn-table-modal-body">
+          {children}
+          {footnote && <p className="fn-table-footnote">{footnote}</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function FigureFrame({
   figureId,
   title,
@@ -136,6 +574,7 @@ export function FigureFrame({
   limitations,
   locale = "en",
   zoomable = true,
+  clickCanvasToOpen = true,
 }: {
   figureId: string;
   title: string;
@@ -149,18 +588,16 @@ export function FigureFrame({
   limitations?: string;
   locale?: "en" | "id";
   zoomable?: boolean;
+  clickCanvasToOpen?: boolean;
 }) {
   const [zoomed, setZoomed] = useState(false);
   const isId = locale === "id";
 
-  useEffect(() => {
-    if (!zoomed) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setZoomed(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [zoomed]);
+  const handleCanvasClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!zoomable || !clickCanvasToOpen) return;
+    if ((e.target as HTMLElement).closest("button, a, input, select")) return;
+    setZoomed(true);
+  };
 
   return (
     <>
@@ -178,7 +615,7 @@ export function FigureFrame({
                 className="fn-zoom-btn"
                 onClick={() => setZoomed(true)}
                 aria-label={isId ? `Perbesar ${title}` : `Enlarge ${title}`}
-                title={isId ? "Perbesar visualisasi" : "Enlarge visualization"}
+                title={isId ? "Perbesar dan geser visualisasi" : "Zoom and pan visualization"}
               >
                 <Maximize2 size={13} aria-hidden="true" />
                 <span>{isId ? "Perbesar" : "Zoom"}</span>
@@ -191,7 +628,19 @@ export function FigureFrame({
             <p>{preExplanation}</p>
           </div>
         )}
-        <div className="fn-figure-canvas">{children}</div>
+        <div
+          className={`fn-figure-canvas ${zoomable && clickCanvasToOpen ? "fn-figure-canvas-zoomable" : ""}`}
+          onClick={handleCanvasClick}
+          title={zoomable && clickCanvasToOpen ? (isId ? "Klik gambar untuk memperbesar" : "Click figure to enlarge") : undefined}
+        >
+          {children}
+          {zoomable && clickCanvasToOpen && (
+            <div className="fn-figure-zoom-cue" aria-hidden="true">
+              <ZoomIn size={11} />
+              <span>{isId ? "Klik visualisasi atau tombol Perbesar untuk zoom & layar penuh" : "Click visual or Zoom button for zoom, pan & fullscreen"}</span>
+            </div>
+          )}
+        </div>
         <div className="fn-figure-meta">
           <p>
             <strong>{isId ? "Cara Membaca dan Penjelasan:" : "How to Read and Explanation:"}</strong>{" "}
@@ -219,36 +668,18 @@ export function FigureFrame({
         </div>
       </figure>
 
-      {zoomed && (
-        <div
-          className="fn-lightbox-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={title}
-          onClick={() => setZoomed(false)}
-        >
-          <div className="fn-lightbox-card" onClick={(e) => e.stopPropagation()}>
-            <div className="fn-lightbox-head">
-              <div>
-                <span className="fn-figure-id">{figureId}</span>
-                <div className="fn-figure-title">{title}</div>
-              </div>
-              <button
-                type="button"
-                className="fn-btn-outline"
-                onClick={() => setZoomed(false)}
-                aria-label={isId ? "Tutup pratinjau" : "Close enlarged view"}
-              >
-                <X size={15} aria-hidden="true" /> {isId ? "Tutup" : "Close"}
-              </button>
-            </div>
-            <div className="fn-lightbox-body">{children}</div>
-            <div className="fn-lightbox-foot">
-              <span>{population}</span> · <span>{source}</span>
-            </div>
-          </div>
-        </div>
-      )}
+      <InteractiveFigureViewer
+        open={zoomed}
+        onClose={() => setZoomed(false)}
+        figureId={figureId}
+        title={title}
+        population={population}
+        caption={interpretation}
+        source={source}
+        locale={locale}
+      >
+        {children}
+      </InteractiveFigureViewer>
     </>
   );
 }

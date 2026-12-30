@@ -6,12 +6,12 @@ import type {
   Study3Result,
 } from "@fenotipe/data-schema";
 
-export const RELEASE_VERSION = "0.4.0-academic-refinement" as const;
+export const RELEASE_VERSION = "0.4.1-ui-refinement" as const;
 
 export type WorkstationOperatingMode = "public_synthetic" | "local_restricted";
 
 /**
- * Explicit operational boundary identifiers for FENOTIPE Research Workstation v0.4.0.
+ * Explicit operational boundary identifiers for FENOTIPE Research Workstation v0.4.1.
  * Public and Local builds are separated at compile time via distinct Vite entry configs
  * (never via hidden menus or client-side passwords).
  */

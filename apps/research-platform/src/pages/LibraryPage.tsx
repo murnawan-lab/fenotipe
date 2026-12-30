@@ -3,7 +3,7 @@ import { useI18n } from "@fenotipe/internationalization";
 import { AGGREGATE_EVIDENCE, RESEARCH_IDENTITY } from "@fenotipe/research-evidence";
 import { MODEL_MANIFEST } from "@fenotipe/scientific-engine";
 import { CLINICAL_PARAMETER_DICTIONARY } from "@fenotipe/data-schema";
-import { PageToc, ResearchUseCallout, SectionHeader } from "@fenotipe/ui";
+import { PageToc, SectionHeader } from "@fenotipe/ui";
 
 type ThemeKey =
   | "ALL"
@@ -184,19 +184,17 @@ export function LibraryPage() {
     });
   }, [themedRefs, query, themeFilter]);
 
-  const basePath = import.meta.env.BASE_URL;
-
   return (
     <article>
       <SectionHeader
         code={t("SECTION I · RESEARCH REFERENCES & RESOURCES", "BAGIAN I · DAFTAR PUSTAKA & SUMBER ILMIAH")}
         title={t(
-          "Research References, Clinical Parameter Dictionary, Glossary, and Downloads",
-          "Daftar Pustaka Penelitian, Kamus Parameter Klinis, Glosarium, dan Unduhan",
+          "Research References, Clinical Parameter Dictionary, and Scientific Glossary",
+          "Daftar Pustaka Penelitian, Kamus Parameter Klinis, dan Glosarium Ilmiah",
         )}
         subtitle={t(
-          "Complete dissertation bibliography ordered strictly by Vancouver first-appearance numbering [1]–[95], accompanied by bilingual clinical definitions, mathematical notation, and approved downloadable metadata.",
-          "Daftar pustaka lengkap disertasi yang disusun ketat menurut urutan kemunculan pertama Vancouver [1]–[95], dilengkapi definisi klinis dwibahasa, lambang matematis, serta metadata penelitian yang dapat diunduh.",
+          "Complete dissertation bibliography ordered strictly by Vancouver first-appearance numbering [1]–[95], accompanied by academic citation guidance, bilingual clinical definitions, and mathematical notation.",
+          "Daftar pustaka lengkap disertasi yang disusun ketat menurut urutan kemunculan pertama Vancouver [1]–[95], dilengkapi panduan sitasi akademik, definisi klinis dwibahasa, serta daftar lambang matematis.",
         )}
       />
 
@@ -204,7 +202,7 @@ export function LibraryPage() {
         label={t("On this page", "Pada halaman ini")}
         items={[
           { id: "references-list", label: t("Research References (95)", "Daftar Pustaka (95)") },
-          { id: "downloads-citation", label: t("Downloads & Citation", "Unduhan & Sitasi") },
+          { id: "citation-guidance", label: t("Citation Guidance", "Panduan Sitasi") },
           { id: "glossary-notation", label: t("Glossary & Notation", "Glosarium & Notasi") },
           { id: "parameter-dictionary", label: t("Clinical Parameters", "Parameter Klinis") },
         ]}
@@ -248,7 +246,7 @@ export function LibraryPage() {
           </select>
         </div>
 
-        <div className="fn-table-scroll" style={{ maxHeight: 540, overflowY: "auto" }}>
+        <div className="fn-table-scroll fn-table-scroll-sticky" style={{ maxHeight: 540 }}>
           <table className="fn-table">
             <thead>
               <tr>
@@ -261,7 +259,7 @@ export function LibraryPage() {
               {filteredRefs.map((r) => (
                 <tr key={r.record_id}>
                   <td className="fn-num">[{r.number}]</td>
-                  <td style={{ fontSize: 12.6 }}>
+                  <td>
                     {r.vancouver}{" "}
                     {r.doi && (
                       <a href={`https://doi.org/${r.doi}`} target="_blank" rel="noreferrer">
@@ -269,7 +267,7 @@ export function LibraryPage() {
                       </a>
                     )}
                   </td>
-                  <td style={{ fontSize: 11.8, color: "var(--slate-600)" }}>
+                  <td style={{ color: "var(--slate-600)" }}>
                     {isId ? THEME_LABELS[r.theme].id : THEME_LABELS[r.theme].en}
                   </td>
                 </tr>
@@ -279,86 +277,34 @@ export function LibraryPage() {
         </div>
       </section>
 
-      {/* 2. Approved Downloads & Citation Guidance */}
-      <div className="fn-two-col" id="downloads-citation">
-        <section className="fn-panel">
-          <h2>{t("Approved Downloadable Research Files", "Berkas Penelitian yang Dapat Diunduh")}</h2>
-          <ul>
-            <li>
-              <a href={`${basePath}downloads/fenotipe_references_v3.ris`} download>
-                <strong>{t("Dissertation Bibliography (RIS, 95 references)", "Daftar Pustaka Disertasi (RIS, 95 pustaka)")}</strong>
-              </a>{" "}
-              <br />
-              <span style={{ fontSize: 12.6, color: "var(--slate-600)" }}>
-                {t(
-                  "Ordered Vancouver [1]–[95] with DOI and PubMed metadata for Zotero, Mendeley, or EndNote.",
-                  "Tersusun rapi dalam urutan Vancouver [1]–[95] dengan metadata DOI dan PubMed untuk Zotero, Mendeley, atau EndNote.",
-                )}
-              </span>
-            </li>
-            <li style={{ marginTop: 8 }}>
-              <a href={`${basePath}downloads/fenotipe_references_v3.bib`} download>
-                <strong>{t("Dissertation Bibliography (BibTeX, 95 references)", "Daftar Pustaka Disertasi (BibTeX, 95 pustaka)")}</strong>
-              </a>{" "}
-              <br />
-              <span style={{ fontSize: 12.6, color: "var(--slate-600)" }}>
-                {t(
-                  "Structured BibTeX export ready for academic typesetting and reference managers.",
-                  "Ekspor BibTeX terstruktur untuk penyusunan naskah ilmiah dan pengelola referensi.",
-                )}
-              </span>
-            </li>
-            <li style={{ marginTop: 8 }}>
-              <a href={`${basePath}downloads/fenotipe_v3_model_manifest.json`} download>
-                <strong>{t("Analytical Model Specification Manifest (JSON)", "Manifes Spesifikasi Model Analitik (JSON)")}</strong>
-              </a>{" "}
-              <br />
-              <span style={{ fontSize: 12.6, color: "var(--slate-600)" }}>
-                {t(
-                  "Complete feature ordering, resolved regularization parameters, and cryptographic digests for independent reproducibility.",
-                  "Urutan fitur lengkap, parameter regularisasi final, serta ringkasan kriptografis untuk reproduksibilitas independen.",
-                )}
-              </span>
-            </li>
-          </ul>
-          <ResearchUseCallout
-            variant="navy"
-            title={t("Public Release Boundary", "Batas Publikasi Umum")}
-            text={t(
-              "The complete unpublished doctoral dissertation manuscript, patient-level echocardiographic tables, raw clinical narratives, and copyrighted journal full-text PDFs are intentionally excluded from public download.",
-              "Naskah disertasi lengkap yang belum diterbitkan, tabel ekokardiografi tingkat pasien, narasi klinis mentah, serta berkas PDF artikel jurnal berhak cipta secara sengaja tidak disertakan dalam unduhan publik.",
-            )}
-          />
-        </section>
-
-        <section className="fn-panel">
-          <h2>{t("Academic Citation Guidance", "Panduan Sitasi Akademik")}</h2>
-          <p style={{ fontSize: 13 }}>
-            <strong>{t("Recommended Doctoral Research Reference:", "Rujukan Penelitian Doktoral yang Dianjurkan:")}</strong>
-          </p>
-          <pre
-            style={{
-              background: "var(--slate-100)",
-              border: "1px solid var(--slate-200)",
-              padding: "12px",
-              borderRadius: "4px",
-              fontSize: "12px",
-              whiteSpace: "pre-wrap",
-              fontFamily: "var(--font-mono)",
-            }}
-          >
-            {isId
-              ? `Murdiati, S. (2026). ${RESEARCH_IDENTITY.titleId} [Penelitian Disertasi Doktor, ${RESEARCH_IDENTITY.programId}, ${RESEARCH_IDENTITY.location}].`
-              : `Murdiati, S. (2026). ${RESEARCH_IDENTITY.titleEn} [Doctoral Dissertation Research, ${RESEARCH_IDENTITY.programEn}, ${RESEARCH_IDENTITY.location}].`}
-          </pre>
-          <p style={{ fontSize: 12.6, color: "var(--slate-600)" }}>
-            {t(
-              "Note: Final dissertation defense records, journal publications, and formal software licensing terms remain under institutional review by the Principal Investigator and Universitas Syiah Kuala.",
-              "Catatan: Catatan ujian disertasi final, publikasi jurnal, serta ketentuan lisensi perangkat lunak formal masih berada dalam peninjauan institusional Peneliti Utama dan Universitas Syiah Kuala.",
-            )}
-          </p>
-        </section>
-      </div>
+      {/* 2. Academic Citation Guidance */}
+      <section className="fn-panel" id="citation-guidance">
+        <h2>{t("Academic Citation Guidance", "Panduan Sitasi Akademik")}</h2>
+        <p style={{ fontSize: 13 }}>
+          <strong>{t("Recommended Doctoral Research Reference:", "Rujukan Penelitian Doktoral yang Dianjurkan:")}</strong>
+        </p>
+        <pre
+          style={{
+            background: "var(--slate-100)",
+            border: "1px solid var(--slate-200)",
+            padding: "12px",
+            borderRadius: "4px",
+            fontSize: "12px",
+            whiteSpace: "pre-wrap",
+            fontFamily: "var(--font-mono)",
+          }}
+        >
+          {isId
+            ? `Murdiati, S. (2026). ${RESEARCH_IDENTITY.titleId} [Penelitian Disertasi Doktor, ${RESEARCH_IDENTITY.programId}, ${RESEARCH_IDENTITY.location}].`
+            : `Murdiati, S. (2026). ${RESEARCH_IDENTITY.titleEn} [Doctoral Dissertation Research, ${RESEARCH_IDENTITY.programEn}, ${RESEARCH_IDENTITY.location}].`}
+        </pre>
+        <p style={{ fontSize: 12.6, color: "var(--slate-600)", marginBottom: 0 }}>
+          {t(
+            "Note: Final dissertation defense records, journal publications, and formal software licensing terms remain under institutional review by the Principal Investigator and Universitas Syiah Kuala.",
+            "Catatan: Catatan ujian disertasi final, publikasi jurnal, serta ketentuan lisensi perangkat lunak formal masih berada dalam peninjauan institusional Peneliti Utama dan Universitas Syiah Kuala.",
+          )}
+        </p>
+      </section>
 
       {/* 3. Bilingual Scientific Glossary & Mathematical Notation */}
       <div className="fn-two-col" id="glossary-notation">

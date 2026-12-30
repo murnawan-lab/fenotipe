@@ -4,7 +4,7 @@ import { AGGREGATE_EVIDENCE } from "@fenotipe/research-evidence";
 import { LOCKED_MODELS } from "@fenotipe/scientific-engine";
 import { formatLocaleNumber, getClinicalParamLabel } from "@fenotipe/data-schema";
 import { FactorLoadingHeatmap } from "@fenotipe/visualization";
-import { MetricTile, ResearchUseCallout, SectionHeader, StatusBadge } from "@fenotipe/ui";
+import { MetricTile, ResearchUseCallout, SectionHeader, StatusBadge, ZoomableVisual } from "@fenotipe/ui";
 import { useWorkstation } from "./WorkstationContext";
 
 function parseNullableNum(raw: string): number | null {
@@ -553,44 +553,51 @@ export function Module06Phenomapping() {
                   "Berpusat pada 0,0 (rerata referensi kohort pengembangan). Koordinat faktor merepresentasikan posisi struktural dan fisiologis kontinu, bukan fenotipe pasien diskrit ataupun ambang diagnosis.",
                 )}
               </p>
-              <svg
-                viewBox="0 0 760 190"
-                style={{ width: "100%", height: "auto", display: "block" }}
-                role="img"
-                aria-label={t("Zero-centered four-factor continuous profile", "Profil kontinu empat faktor berpusat nol")}
+              <ZoomableVisual
+                figureId="M06"
+                title={t("Zero-Centered Continuous Factor Coordinate Profile", "Profil Koordinat Faktor Kontinu Berpusat Nol")}
+                locale={locale}
+                clickCanvasToOpen={true}
               >
-                <line x1="480" y1="14" x2="480" y2="162" stroke="#0F2537" strokeWidth="1.5" />
-                <line x1="280" y1="162" x2="680" y2="162" stroke="#CBD5E1" strokeWidth="1" />
-                {[-3, -2, -1, 0, 1, 2, 3].map((tk) => {
-                  const tx = 480 + (tk / 3) * 200;
-                  return (
-                    <g key={tk}>
-                      <line x1={tx} y1="158" x2={tx} y2="166" stroke="#64748B" />
-                      <text x={tx} y="180" textAnchor="middle" fontSize="10" fill="#475569" fontFamily="monospace">
-                        {tk > 0 ? `+${tk}` : String(tk)}
-                      </text>
-                    </g>
-                  );
-                })}
-                {factorsMeta.map((fm, idx) => {
-                  const val = s3.scores![fm.key];
-                  const clamped = Math.max(-3, Math.min(3, val));
-                  const barW = (Math.abs(clamped) / 3) * 200;
-                  const bx = clamped >= 0 ? 480 : 480 - barW;
-                  const by = 24 + idx * 34;
-                  return (
-                    <g key={fm.key}>
-                      <text x="8" y={by + 14} fontSize="11.2" fontWeight="600" fill="#0F2537">
-                        {isId ? fm.nameId : fm.nameEn}
-                      </text>
-                      <rect x={bx} y={by} width={Math.max(2, barW)} height="20" rx="3" fill={clamped >= 0 ? "#0E6B74" : "#234B6E"} />
-                      <text x="690" y={by + 14} fontSize="11" fontWeight="700" fontFamily="monospace" fill="#0F2537">
-                        {formatLocaleNumber(val, locale, 3, true)}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
+                <svg
+                  viewBox="0 0 760 190"
+                  style={{ width: "100%", height: "auto", display: "block" }}
+                  role="img"
+                  aria-label={t("Zero-centered four-factor continuous profile", "Profil kontinu empat faktor berpusat nol")}
+                >
+                  <line x1="480" y1="14" x2="480" y2="162" stroke="#0F2537" strokeWidth="1.5" />
+                  <line x1="280" y1="162" x2="680" y2="162" stroke="#CBD5E1" strokeWidth="1" />
+                  {[-3, -2, -1, 0, 1, 2, 3].map((tk) => {
+                    const tx = 480 + (tk / 3) * 200;
+                    return (
+                      <g key={tk}>
+                        <line x1={tx} y1="158" x2={tx} y2="166" stroke="#64748B" />
+                        <text x={tx} y="180" textAnchor="middle" fontSize="10" fill="#475569" fontFamily="monospace">
+                          {tk > 0 ? `+${tk}` : String(tk)}
+                        </text>
+                      </g>
+                    );
+                  })}
+                  {factorsMeta.map((fm, idx) => {
+                    const val = s3.scores![fm.key];
+                    const clamped = Math.max(-3, Math.min(3, val));
+                    const barW = (Math.abs(clamped) / 3) * 200;
+                    const bx = clamped >= 0 ? 480 : 480 - barW;
+                    const by = 24 + idx * 34;
+                    return (
+                      <g key={fm.key}>
+                        <text x="8" y={by + 14} fontSize="11.2" fontWeight="600" fill="#0F2537">
+                          {isId ? fm.nameId : fm.nameEn}
+                        </text>
+                        <rect x={bx} y={by} width={Math.max(2, barW)} height="20" rx="3" fill={clamped >= 0 ? "#0E6B74" : "#234B6E"} />
+                        <text x="690" y={by + 14} fontSize="11" fontWeight="700" fontFamily="monospace" fill="#0F2537">
+                          {formatLocaleNumber(val, locale, 3, true)}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </ZoomableVisual>
 
               <div className="fn-table-wrap" style={{ marginTop: 12 }}>
                 <table className="fn-table">

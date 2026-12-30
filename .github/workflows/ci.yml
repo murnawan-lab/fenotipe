@@ -63,6 +63,4 @@ jobs:
           test -f apps/research-platform/dist/platform/index.html
           test -f apps/research-platform/dist/workstation/index.html
           test -f apps/research-platform/dist/figures/fig4_4_bland_altman_approved.png
-          test -f apps/research-platform/dist/downloads/fenotipe_references_v3.ris
-          test -f apps/research-platform/dist/downloads/fenotipe_references_v3.bib
-          test -f apps/research-platform/dist/downloads/fenotipe_v3_model_manifest.json
+          test ! -e apps/research-platform/dist/downloads

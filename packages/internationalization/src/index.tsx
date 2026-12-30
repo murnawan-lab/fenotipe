@@ -131,7 +131,7 @@ export const NAV_LABELS = {
   findings: { en: "Research Findings", id: "Hasil Penelitian" },
   lab: { en: "Interactive Demonstration", id: "Demonstrasi Interaktif" },
   synthesis: { en: "Synthesis & Novelty", id: "Sintesis & Kebaruan" },
-  validation: { en: "Validation & Provenance", id: "Validasi & Provenans" },
+  validation: { en: "Validation & Limitations", id: "Validasi & Keterbatasan" },
   library: { en: "Research References", id: "Daftar Pustaka" },
 } as const;
 

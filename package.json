@@ -1,6 +1,6 @@
 {
   "name": "fenotipe-research",
-  "version": "0.4.0-academic-refinement",
+  "version": "0.4.1-ui-refinement",
   "private": true,
   "description": "FENOTIPE Research Monorepository \u2014 Unified Portal, Bilingual Academic Research Platform, Shared Full-Precision Scientific Inference Engine, and Operational Research Workstation (Public Synthetic + Local Restricted)",
   "packageManager": "pnpm@12.21.0",

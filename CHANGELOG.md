@@ -2,6 +2,15 @@
 
 All notable changes to the FENOTIPE Research monorepository are documented in this file.
 
+## [0.4.1-ui-refinement] — 2026-12-30 (Final Targeted UI & Academic Presentation Refinement)
+
+### Refined (Five Targeted UI & Academic Presentation Corrections Only)
+- **Table Readability & Responsive Presentation:** Refined table typography (`12.5px` desktop, `12px` tablet, `11.5px` mobile), `tabular-nums` alignment, compact cell padding, sticky header, sticky first column with scroll shadow, container-scoped horizontal scrolling, clinical variable group subheaders, complete abbreviation/unit footnotes, and an accessible Expand/Fullscreen table modal—prioritizing *Karakteristik Demografis, Klinis, dan Ekokardiografi Berdasarkan Kohort Analitik* (`DatasetPage.tsx`) without altering any row, column, or numerical value.
+- **Removed Public Downloadable Research Files:** Removed the *Approved Downloadable Research Files / Berkas Penelitian yang Dapat Diunduh* section from `LibraryPage.tsx` and removed `apps/research-platform/public/downloads/` from the active public bundle and CI artifact (`test ! -e apps/research-platform/dist/downloads`) while preserving internal model manifests, aggregate evidence, and archived Google Drive copies unchanged.
+- **Removed Public Technical Provenance Block on Validation Page:** Removed *Informasi Provenans Teknis dan Reproduksibilitas Komputasional (Untuk Penelaah dan Metodolog)* from `ValidationPage.tsx` and aligned the Section H navigation label to *Validation & Limitations / Validasi & Keterbatasan* while preserving all academic validation content, limitations, and internal reproducibility records.
+- **Reusable Interactive Figure & Diagram Viewer:** Upgraded `@fenotipe/ui` with `InteractiveFigureViewer` and `ZoomableVisual` supporting click/tap opening, Zoom In/Out (`50%–400%`), Reset, Fit to Screen, Fullscreen toggle, Pointer Pan/Drag + Arrow-key pan, Mouse-wheel zoom, two-finger Pinch-to-zoom, Clear Close button, `Escape` key, ARIA focus accessibility, and sharp live SVG/chart rendering with zero external APIs across both Research Platform and Research Workstation visuals.
+- **Structured Seven-Part Core Mathematical Formulations (Module 11):** Upgraded *Core Mathematical Formulations / Formulasi Matematis Inti* in `Module11ModelInfo` (`Modules07and09and11.tsx`) with six complete seven-part cards (`A. Equation Name`, `B. Mathematical Equation`, `C. Symbol Definitions`, `D. Mathematical Explanation`, `E. Clinical or Statistical Interpretation`, `F. Role in the Research`, `G. Assumptions and Limitations`) in English and formal academic Bahasa Indonesia, preserving all locked equations, coefficients, and thresholds and leaving `MethodologyPage.tsx` untouched.
+
 ## [0.4.0-academic-refinement] — 2026-12-30 (Comprehensive Academic Content, Scientific Communication, Language & Visualization Refinement)
 
 ### Refined (Academic Presentation, Bilingual Parity & Visualizations)
