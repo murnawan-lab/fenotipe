@@ -1,0 +1,23 @@
+{
+  "verification_mode": "AUTHORITATIVE_LOCKED_JOBLIB_SKLEARN",
+  "baseline_version": "FENOTIPE-LOCKED-v3.0-2026-12-26",
+  "fixtures_evaluated": 30,
+  "eligible_counts": {
+    "study1": 30,
+    "study2": 29,
+    "study3": 25
+  },
+  "tolerance": 1e-08,
+  "max_abs_diff": {
+    "study1_ridge_lvef": 2.1316282072803006e-14,
+    "study1_logit_lt40_prob": 2.220446049250313e-16,
+    "study2_logit_mr_prob": 1.6653345369377348e-16,
+    "study3_efa_scores": 4.218847493575595e-15
+  },
+  "overall_max_abs_diff": 2.1316282072803006e-14,
+  "classification_exact_agreement": {
+    "study1_lt40": "30/30",
+    "study2_mr_ge3": "29/29"
+  },
+  "status": "PASS"
+}
