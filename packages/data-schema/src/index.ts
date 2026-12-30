@@ -265,3 +265,6 @@ export interface IntegratedResearchAssessment {
   study2: Study2Result;
   study3: Study3Result;
 }
+
+export * from "./clinical-dictionary";
+

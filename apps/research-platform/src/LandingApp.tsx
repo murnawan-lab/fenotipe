@@ -6,18 +6,23 @@ import {
   NAV_LABELS,
   RESEARCH_USE_BANNER_TEXT,
   getEcosystemUrls,
+  useDocumentTitle,
   useI18n,
 } from "@fenotipe/internationalization";
 import { RESEARCH_IDENTITY } from "@fenotipe/research-evidence";
 import { MODEL_MANIFEST } from "@fenotipe/scientific-engine";
-import { WORKSTATION_OPERATIONAL_STATUS } from "@fenotipe/research-workstation";
 import { GlobalFooter, GlobalTopbar, ResearchUseCallout, StatusBadge } from "@fenotipe/ui";
 
 function LandingShell() {
   const { locale, setLocale, t } = useI18n();
   const urls = getEcosystemUrls(import.meta.env.BASE_URL);
 
-  // Seamless backward compatibility if a visitor opens a legacy v0.1.2 hash URL on /fenotipe/
+  useDocumentTitle(
+    "FENOTIPE Research — Multidimensional Echocardiographic Research Portal",
+    "FENOTIPE Research — Portal Diseminasi Penelitian Ekokardiografi Multidimensional",
+  );
+
+  // Seamless backward compatibility for legacy hash routes on /fenotipe/
   useEffect(() => {
     if (typeof window === "undefined") return;
     const clean = window.location.hash.replace(/^#\/?/, "").trim().toLowerCase();
@@ -33,7 +38,7 @@ function LandingShell() {
         urls={urls}
         locale={locale}
         onLocaleChange={setLocale}
-        baselineVersion={RESEARCH_IDENTITY.baselineVersion}
+        academicBadge={locale === "id" ? RESEARCH_IDENTITY.academicTagId : RESEARCH_IDENTITY.academicTagEn}
         brandSubtitle={t(
           "Faculty of Medicine · Universitas Syiah Kuala",
           "Fakultas Kedokteran · Universitas Syiah Kuala",
@@ -54,8 +59,8 @@ function LandingShell() {
         <section className="fn-dissertation-hero fn-portal-hero" aria-labelledby="fenotipe-dissertation-title">
           <div className="fn-hero-kicker">
             {t(
-              "FENOTIPE RESEARCH ECOSYSTEM · DOCTORAL RESEARCH PORTAL · UNIVERSITAS SYIAH KUALA",
-              "EKOSISTEM RISET FENOTIPE · PORTAL PENELITIAN DOKTORAL · UNIVERSITAS SYIAH KUALA",
+              "DOCTORAL DISSERTATION RESEARCH PORTAL · FACULTY OF MEDICINE · UNIVERSITAS SYIAH KUALA",
+              "PORTAL PENELITIAN DISERTASI DOKTOR · FAKULTAS KEDOKTERAN · UNIVERSITAS SYIAH KUALA",
             )}
           </div>
           <h1 id="fenotipe-dissertation-title" className="fn-hero-title">
@@ -77,14 +82,14 @@ function LandingShell() {
                 : `${RESEARCH_IDENTITY.departmentEn}, ${RESEARCH_IDENTITY.location}`}
             </div>
             <div>
-              <strong>{t("Locked Computational Baseline", "Baseline Komputasional Terkunci")}</strong>
-              <code>{RESEARCH_IDENTITY.baselineVersion}</code>
+              <strong>{t("Observation Period", "Periode Observasi")}</strong>
+              {locale === "id" ? RESEARCH_IDENTITY.observationPeriodId : RESEARCH_IDENTITY.observationPeriod}
             </div>
             <div>
-              <strong>{t("Ecosystem Applications", "Aplikasi Ekosistem")}</strong>
+              <strong>{t("Portal Components", "Komponen Portal")}</strong>
               {t(
-                "Research Platform (Operational) · Research Workstation (Public Synthetic Operational · Local Package Offline)",
-                "Platform Riset (Operasional) · Workstation Riset (Sintetis Publik Operasional · Paket Lokal Luring)",
+                "Research Platform (Academic Dissemination) · Research Workstation (Synthetic Demonstration)",
+                "Platform Riset (Diseminasi Akademik) · Workstation Riset (Demonstrasi Sintetis)",
               )}
             </div>
           </div>
@@ -94,12 +99,12 @@ function LandingShell() {
         <section className="fn-portal-section" aria-labelledby="ecosystem-apps-heading">
           <div className="fn-portal-section-head">
             <h2 id="ecosystem-apps-heading">
-              {t("Two Complementary Applications, One Locked Scientific Core", "Dua Aplikasi Saling Melengkapi, Satu Inti Ilmiah Terkunci")}
+              {t("Two Complementary Academic Applications", "Dua Aplikasi Akademik yang Saling Melengkapi")}
             </h2>
             <p>
               {t(
-                "Choose between the operational interactive scientific publication portal and the operational Public Synthetic Research Workstation built on the identical locked V3 engine.",
-                "Pilih antara portal publikasi ilmiah interaktif yang telah operasional atau Workstation Riset Sintetis Publik yang dibangun di atas mesin V3 terkunci yang identik.",
+                "FENOTIPE Research serves as the academic dissemination and computational demonstration portal for this doctoral dissertation. Readers may inspect the complete empirical findings on the Research Platform or explore the analytical models with fictional synthetic cases on the Research Workstation.",
+                "FENOTIPE Research merupakan portal diseminasi akademik dan demonstrasi komputasional dari penelitian disertasi doktor ini. Pembaca dapat menelaah hasil empiris secara lengkap pada Platform Riset atau mengeksplorasi perilaku model analitik dengan kasus sintetis fiktif pada Workstation Riset.",
               )}
             </p>
           </div>
@@ -113,52 +118,51 @@ function LandingShell() {
                 </div>
                 <StatusBadge
                   status="verified"
-                  text={t("Operational · v0.3.1-release-candidate", "Operasional · v0.3.1-release-candidate")}
+                  text={t("Academic Dissemination Portal", "Portal Diseminasi Akademik")}
                 />
               </div>
 
               <h3 className="fn-app-card-title">FENOTIPE Research Platform</h3>
               <p className="fn-app-card-desc">
                 {t(
-                  "Bilingual academic dissemination and methodological transparency portal presenting verified locked V3 empirical findings, native mathematical formulations, interactive visualizations, synthetic model exploration, and standardized literature documentation.",
-                  "Portal diseminasi akademik dwibahasa dan transparansi metodologis yang menyajikan hasil empiris terkunci V3 terverifikasi, formulasi matematis, visualisasi interaktif, eksplorasi model sintetis, serta dokumentasi pustaka terstandar.",
+                  "Bilingual doctoral dissemination portal presenting the theoretical and conceptual framework, cohort architecture, mathematical methodology, full empirical findings across three analytical components, negative findings, clinical interpretation boundaries, and standardized Vancouver literature.",
+                  "Portal diseminasi doktoral dwibahasa yang menyajikan kerangka teoritis dan konseptual, arsitektur populasi penelitian, metodologi matematis, hasil empiris lengkap pada ketiga komponen analisis, temuan negatif, batas interpretasi klinis, serta daftar pustaka bergaya Vancouver.",
                 )}
               </p>
 
-              {/* Research Platform Preview */}
-              <div className="fn-preview-box" aria-label={t("Research Platform preview", "Pratinjau Platform Riset")}>
+              <div className="fn-preview-box" aria-label={t("Research Platform preview", "Ringkasan isi Platform Riset")}>
                 <div className="fn-preview-header">
-                  <span>{t("Application Preview — Available Now", "Pratinjau Aplikasi — Tersedia Saat Ini")}</span>
+                  <span>{t("Dissemination Scope", "Cakupan Diseminasi")}</span>
                   <span className="fn-preview-path">/fenotipe/platform/</span>
                 </div>
                 <ul className="fn-preview-list">
                   <li>
                     <Layers size={15} aria-hidden="true" />
                     <span>
-                      <strong>{t("Sections A–I:", "Bagian A–I:")}</strong>{" "}
+                      <strong>{t("Framework, Data & Methodology:", "Kerangka, Data & Metodologi:")}</strong>{" "}
                       {t(
-                        "Structured dissertation overview, cohort dataset audit (N = 13,745), methodology, findings, synthesis, and validation.",
-                        "Ringkasan disertasi terstruktur, audit kohort data (N = 13.745), metodologi, hasil, sintesis, dan validasi.",
-                      )}
-                    </span>
-                  </li>
-                  <li>
-                    <FlaskConical size={15} aria-hidden="true" />
-                    <span>
-                      <strong>{t("Interactive Research Lab:", "Laboratorium Riset Interaktif:")}</strong>{" "}
-                      {t(
-                        "Client-side synthetic cases (SYN-01–SYN-06) with clickable 17-segment Bull's-Eye and transparent eligibility/imputation safeguards.",
-                        "Kasus sintetis sisi-klien (SYN-01–SYN-06) dengan editor Bull's-Eye 17 segmen dan pengaman eligibilitas/imputasi transparan.",
+                        "Twelve-point scientific framework, hospital echocardiography cohort analysis (13,745 examinations), conceptual diagrams, and accessible statistical formulations.",
+                        "Kerangka ilmiah terstruktur, karakteristik arsip ekokardiografi rumah sakit (13.745 pemeriksaan), diagram konseptual, dan formulasi statistik yang mudah dipahami.",
                       )}
                     </span>
                   </li>
                   <li>
                     <ShieldCheck size={15} aria-hidden="true" />
                     <span>
-                      <strong>{t("Verified Evidence & Library:", "Bukti Terverifikasi & Pustaka:")}</strong>{" "}
+                      <strong>{t("Complete Empirical Findings:", "Hasil Empiris Lengkap:")}</strong>{" "}
                       {t(
-                        "12 interactive SVG charts, reconciled 6-valve audit, approved Bland–Altman figure, and 95 Vancouver references (RIS/BibTeX).",
-                        "12 grafik SVG interaktif, audit 6 kelainan katup terekonsiliasi, gambar Bland–Altman resmi, dan 95 referensi Vancouver (RIS/BibTeX).",
+                        "Calibration of Teichholz LVEF against Biplane Simpson, multidomain mitral regurgitation characterization, continuous four-axis phenomapping, sensitivity analyses, and transparent limitations.",
+                        "Kalibrasi LVEF Teichholz terhadap Biplane Simpson, karakterisasi regurgitasi mitral multidomain, pemetaan fenotipe kontinu empat dimensi, analisis sensitivitas, serta keterbatasan penelitian.",
+                      )}
+                    </span>
+                  </li>
+                  <li>
+                    <FlaskConical size={15} aria-hidden="true" />
+                    <span>
+                      <strong>{t("Interactive Demonstration & References:", "Demonstrasi Interaktif & Pustaka:")}</strong>{" "}
+                      {t(
+                        "Educational synthetic case exploration with a clickable 17-segment left ventricular diagram and searchable 95-reference Vancouver bibliography.",
+                        "Eksplorasi kasus sintetis edukatif dengan diagram 17 segmen ventrikel kiri interaktif serta daftar pustaka 95 referensi bergaya Vancouver.",
                       )}
                     </span>
                   </li>
@@ -171,13 +175,13 @@ function LandingShell() {
                   <ArrowRight size={16} aria-hidden="true" />
                 </a>
                 <div className="fn-quick-links">
-                  <a href={urls.platformFindings}>{t("Findings", "Hasil")}</a>
+                  <a href={urls.platformFindings}>{t("Findings", "Hasil Penelitian")}</a>
                   <span aria-hidden="true">·</span>
-                  <a href={urls.platformLab}>{t("Interactive Lab", "Lab Interaktif")}</a>
+                  <a href={urls.platformDataset}>{t("Dataset", "Data & Populasi")}</a>
                   <span aria-hidden="true">·</span>
-                  <a href={urls.platformDataset}>{t("Dataset", "Basis Data")}</a>
+                  <a href={urls.platformLab}>{t("Interactive Demo", "Demonstrasi")}</a>
                   <span aria-hidden="true">·</span>
-                  <a href={urls.platformLibrary}>{t("Library", "Pustaka")}</a>
+                  <a href={urls.platformLibrary}>{t("References", "Daftar Pustaka")}</a>
                 </div>
               </div>
             </article>
@@ -189,52 +193,53 @@ function LandingShell() {
                   <Wrench size={20} />
                 </div>
                 <StatusBadge
-                  status="verified"
-                  text={t("Public Synthetic Operational · Local Package Separate", "Sintetis Publik Operasional · Paket Lokal Terpisah")}
+                  status="info"
+                  text={t("Public Synthetic Demonstration", "Demonstrasi Sintetis Publik")}
                 />
               </div>
 
               <h3 className="fn-app-card-title">FENOTIPE Research Workstation</h3>
               <p className="fn-app-card-desc">
                 {t(
-                  "Operational modular computational environment built on @fenotipe/scientific-engine with strict compile-time separation between the public browser synthetic workstation (Modules 01–07, 09, 11) and the offline local/restricted workstation (all 11 modules).",
-                  "Lingkungan komputasi riset modular operasional di atas @fenotipe/scientific-engine dengan pemisahan waktu-kompilasi ketat antara workstation sintetis publik di peramban (Modul 01–07, 09, 11) dan workstation lokal/terbatas luring (seluruh 11 modul).",
+                  "Interactive computational research environment demonstrating the three parallel analytical models developed in this dissertation using approved fictional synthetic cases. Functions handling actual clinical datasets or blinded adjudication remain restricted to controlled offline local environments.",
+                  "Lingkungan komputasi riset interaktif untuk mendemonstrasikan ketiga model analitik paralel yang dikembangkan dalam disertasi ini menggunakan kasus sintetis fiktif. Fungsi pengolahan data klinis aktual dan adjudikasi tersamar tetap dibatasi pada lingkungan lokal terkendali secara luring.",
                 )}
               </p>
 
-              {/* Research Workstation Preview */}
-              <div className="fn-preview-box fn-preview-box-caution" aria-label={t("Research Workstation preview", "Pratinjau Workstation Riset")}>
+              <div className="fn-preview-box fn-preview-box-caution" aria-label={t("Research Workstation preview", "Ringkasan isi Workstation Riset")}>
                 <div className="fn-preview-header">
-                  <span>{t("Workstation Preview — Public Synthetic Operational", "Pratinjau Workstation — Sintetis Publik Operasional")}</span>
+                  <span>{t("Demonstration Scope", "Cakupan Demonstrasi")}</span>
                   <span className="fn-preview-path">/fenotipe/workstation/</span>
                 </div>
                 <ul className="fn-preview-list">
                   <li>
                     <FlaskConical size={15} aria-hidden="true" />
                     <span>
-                      <strong>{t("Public Web Modules (M01–M07, M09, M11):", "Modul Web Publik (M01–M07, M09, M11):")}</strong>{" "}
+                      <strong>{t("Structured Parameter Exploration:", "Eksplorasi Parameter Terstruktur:")}</strong>{" "}
                       {t(
-                        "Dashboard, 10-domain input, 17-segment Bull's-Eye, C1/C2/C3 modules, equal-WMSI synthetic comparison, local A4 PDF/CSV/JSON report export, and model info.",
-                        "Dasbor, input 10 domain, Bull's-Eye 17 segmen, modul C1/C2/C3, perbandingan sintetis WMSI identik, ekspor laporan PDF/CSV/JSON A4 lokal, dan informasi model.",
-                      )}
-                    </span>
-                  </li>
-                  <li>
-                    <Lock size={15} aria-hidden="true" />
-                    <span>
-                      <strong>{t("Local / Restricted Offline Package (M08 & M10):", "Paket Lokal / Terbatas Luring (M08 & M10):")}</strong>{" "}
-                      {t(
-                        "Compile-time separated local CSV batch/longitudinal engine and blinded 229-case clinical adjudication workbench — physically excluded from public GitHub Pages.",
-                        "Mesin batch/longitudinal CSV lokal dan meja kerja ajudikasi klinis tersamar 229 kasus terpisah di waktu kompilasi — dikecualikan fisik dari GitHub Pages publik.",
+                        "Ten clinical echocardiographic input domains, 17-segment regional wall-motion scoring, parallel outputs across all three analytical components, and side-by-side synthetic case comparison.",
+                        "Sepuluh domain parameter ekokardiografi klinis, penilaian gerak dinding regional 17 segmen, keluaran paralel ketiga komponen analisis, dan perbandingan kasus sintetis berdampingan.",
                       )}
                     </span>
                   </li>
                   <li>
                     <Cpu size={15} aria-hidden="true" />
                     <span>
-                      <strong>{t("Verified Operating Mode:", "Mode Operasi Terverifikasi:")}</strong>{" "}
-                      <code>{WORKSTATION_OPERATIONAL_STATUS}</code>{" "}
-                      ({t("zero patient uploads · zero network egress", "nol unggah pasien · nol transmisi jaringan")}).
+                      <strong>{t("Local Report Export:", "Ekspor Ringkasan Riset:")}</strong>{" "}
+                      {t(
+                        "Generates bilingual A4 PDF, structured CSV, and JSON research summaries directly inside the browser with zero external data transmission.",
+                        "Menghasilkan ringkasan riset PDF A4 dwibahasa, tabel CSV terstruktur, dan berkas JSON secara langsung di peramban tanpa pengiriman data ke server luar.",
+                      )}
+                    </span>
+                  </li>
+                  <li>
+                    <Lock size={15} aria-hidden="true" />
+                    <span>
+                      <strong>{t("Data Protection Boundary:", "Batas Perlindungan Data:")}</strong>{" "}
+                      {t(
+                        "Strictly excludes patient uploads, persistent patient storage, batch hospital processing, and blinded clinical adjudication from the public web portal.",
+                        "Mengecualikan secara ketat unggahan data pasien, penyimpanan rekam pasien, pemrosesan batch rumah sakit, serta adjudikasi klinis tersamar dari portal publik.",
+                      )}
                     </span>
                   </li>
                 </ul>
@@ -242,15 +247,15 @@ function LandingShell() {
 
               <div className="fn-app-card-actions">
                 <a href={urls.workstation} className="fn-btn-primary fn-btn-cta">
-                  <span>{t("Open Public Synthetic Workstation", "Buka Workstation Sintetis Publik")}</span>
+                  <span>{t("Open Research Workstation", "Buka Workstation Riset")}</span>
                   <ArrowRight size={16} aria-hidden="true" />
                 </a>
                 <div className="fn-quick-links">
-                  <a href={`${urls.workstation}#/m03_wall_motion`}>{t("17-Seg Editor", "Editor 17-Seg")}</a>
+                  <a href={`${urls.workstation}#/m03_wall_motion`}>{t("17-Segment Map", "Peta 17 Segmen")}</a>
                   <span aria-hidden="true">·</span>
                   <a href={`${urls.workstation}#/m07_integrated_profile`}>{t("Integrated Profile", "Profil Terpadu")}</a>
                   <span aria-hidden="true">·</span>
-                  <a href={`${urls.workstation}#/m09_report_generator`}>{t("PDF/CSV Reports", "Laporan PDF/CSV")}</a>
+                  <a href={`${urls.workstation}#/m09_report_generator`}>{t("Research Reports", "Laporan Riset")}</a>
                 </div>
               </div>
             </article>
@@ -261,62 +266,62 @@ function LandingShell() {
         <section className="fn-panel fn-engine-panel" aria-labelledby="shared-engine-heading">
           <div className="fn-engine-head">
             <div>
-              <div className="fn-sec-code">@fenotipe/scientific-engine</div>
+              <div className="fn-sec-code">{t("COMPUTATIONAL FIDELITY", "KETEPATAN KOMPUTASIONAL")}</div>
               <h2 id="shared-engine-heading" style={{ marginTop: 2 }}>
-                {t("Shared Full-Precision Scientific Inference Engine", "Mesin Inferensi Ilmiah Presisi Penuh Bersama")}
+                {t("One Shared Scientific Computation Core", "Satu Inti Komputasi Ilmiah Bersama")}
               </h2>
             </div>
             <StatusBadge
               status="verified"
-              text={t("Python Parity Verified (max |Δ| ≤ 2.13 × 10⁻¹⁴)", "Paritas Python Terverifikasi (maks |Δ| ≤ 2,13 × 10⁻¹⁴)")}
+              text={t("Numerical Parity Verified (max |Δ| ≤ 2.13 × 10⁻¹⁴)", "Paritas Numerik Terverifikasi (maks |Δ| ≤ 2,13 × 10⁻¹⁴)")}
             />
           </div>
 
           <p className="fn-engine-lead">
             {t(
-              "Both the Research Platform and the upcoming Research Workstation bind to one immutable TypeScript inference engine implementing exact IEEE-754 double-precision parameters extracted from the locked V3 scikit-learn models—eliminating divergence between academic demonstration and controlled research execution.",
-              "Baik Platform Riset maupun Workstation Riset yang akan datang terikat pada satu mesin inferensi TypeScript tidak berubah yang mengimplementasikan parameter presisi ganda IEEE-754 eksak dari model scikit-learn V3 terkunci—menghilangkan divergensi antara demonstrasi akademik dan eksekusi riset terkendali.",
+              "Both the Research Platform and the Research Workstation execute the identical set of four final statistical and latent-variable models derived from this dissertation, ensuring exact numerical consistency between published tables and interactive demonstrations.",
+              "Platform Riset dan Workstation Riset menjalankan empat model statistik serta model faktor laten final yang identik dari penelitian disertasi ini sehingga keselarasan numerik antara tabel ilmiah dan demonstrasi interaktif tetap terjaga.",
             )}
           </p>
 
           <div className="fn-engine-grid">
             <div className="fn-engine-item">
-              <div className="fn-engine-k">{t("Locked Estimators", "Estimator Terkunci")}</div>
+              <div className="fn-engine-k">{t("Final Analytical Models", "Model Analitik Final")}</div>
               <div className="fn-engine-v">{MODEL_MANIFEST.models.length} {t("Models", "Model")}</div>
               <div className="fn-engine-s">
                 {t(
-                  "Ridge LVEF calibration (α=1.0), LVEF < 40% logit (C=3.0), MR ≥ 3 multidomain logit (C=0.03), Oriented EFA Varimax-4.",
-                  "Kalibrasi LVEF Ridge (α=1,0), logit LVEF < 40% (C=3,0), logit MR ≥ 3 multidomain (C=0,03), EFA Terorientasi Varimax-4.",
+                  "Ridge regression for LVEF calibration, L2 logistic regression for LVEF < 40%, multidomain L2 logistic regression for MR ≥ 3, and oriented four-factor Varimax analysis.",
+                  "Regresi Ridge untuk kalibrasi LVEF, regresi logistik L2 untuk LVEF < 40%, regresi logistik L2 multidomain untuk MR ≥ 3, serta analisis faktor Varimax empat dimensi.",
                 )}
               </div>
             </div>
             <div className="fn-engine-item">
-              <div className="fn-engine-k">{t("Cross-Language Parity", "Paritas Lintas-Bahasa")}</div>
-              <div className="fn-engine-v">2.13 × 10⁻¹⁴</div>
+              <div className="fn-engine-k">{t("Numerical Consistency", "Konsistensi Numerik")}</div>
+              <div className="fn-engine-v">{locale === "id" ? "2,13 × 10⁻¹⁴" : "2.13 × 10⁻¹⁴"}</div>
               <div className="fn-engine-s">
                 {t(
-                  "Verified directly against locked Python .joblib binaries across 30 fixtures (100% classification agreement).",
-                  "Diverifikasi langsung terhadap biner Python .joblib terkunci pada 30 kasus uji (100% kesesuaian klasifikasi).",
+                  "Maximum absolute difference verified against the final statistical reference models across 30 boundary test cases with complete threshold agreement.",
+                  "Selisih absolut maksimum yang terverifikasi terhadap model referensi statistik final pada 30 kasus uji batas dengan kesesuaian klasifikasi penuh.",
                 )}
               </div>
             </div>
             <div className="fn-engine-item">
-              <div className="fn-engine-k">{t("Cross-Model Independence", "Independensi Antar-Model")}</div>
-              <div className="fn-engine-v">{t("Strictly Enforced", "Ditegakkan Ketat")}</div>
+              <div className="fn-engine-k">{t("Component Independence", "Independensi Komponen")}</div>
+              <div className="fn-engine-v">{t("Strictly Parallel", "Paralel Ketat")}</div>
               <div className="fn-engine-s">
                 {t(
-                  "Calibrated LVEF is never auto-fed into MR or EFA scoring; Study 3 enforces strict complete-case inputs with zero silent imputation.",
-                  "LVEF terkalibrasi tidak pernah dimasukkan otomatis ke MR atau EFA; Studi 3 mensyaratkan kasus lengkap tanpa imputasi diam-diam.",
+                  "Calibrated LVEF is never automatically passed into mitral regurgitation or phenomapping models. Factor scoring requires all 14 parameters without silent imputation.",
+                  "LVEF terkalibrasi tidak pernah dimasukkan secara otomatis ke model regurgitasi mitral atau fenomapping. Perhitungan skor faktor mensyaratkan 14 parameter lengkap tanpa imputasi tersembunyi.",
                 )}
               </div>
             </div>
             <div className="fn-engine-item">
-              <div className="fn-engine-k">{t("Privacy & Network Policy", "Kebijakan Privasi & Jaringan")}</div>
-              <div className="fn-engine-v">{t("Zero Egress", "Nol Transmisi")}</div>
+              <div className="fn-engine-k">{t("Privacy & Data Governance", "Privasi & Tata Kelola Data")}</div>
+              <div className="fn-engine-v">{t("Browser-Local Only", "Lokal di Peramban")}</div>
               <div className="fn-engine-s">
                 {t(
-                  "100% client-side execution with zero analytics, zero telemetry, zero external API calls, and zero patient records.",
-                  "Eksekusi 100% di sisi klien tanpa analitik, tanpa telemetri, tanpa panggilan API eksternal, dan nol data pasien.",
+                  "All interactive computations execute locally within the user's browser with zero analytics, zero external requests, and zero patient-level data.",
+                  "Seluruh komputasi interaktif berjalan lokal di dalam peramban pengguna tanpa analitik, tanpa pengiriman data eksternal, dan tanpa data tingkat pasien.",
                 )}
               </div>
             </div>
@@ -326,10 +331,10 @@ function LandingShell() {
         {/* Mandatory Research-Use Limitation & Governance Notice */}
         <ResearchUseCallout
           variant="amber"
-          title={t("Mandatory Research-Use Limitation & Data Protection Notice", "Batasan Penggunaan Riset & Perlindungan Data Wajib")}
+          title={t("Research-Use Scope and Data Protection Notice", "Batasan Penggunaan Penelitian dan Perlindungan Data")}
           text={t(
-            "FENOTIPE Research is provided strictly for academic review, methodological transparency, and educational demonstration. Neither application is cleared or intended for clinical diagnosis, treatment planning, or replacement of standard echocardiographic assessment. No patient-level records, hospital databases, or clinical narratives are hosted on this public website. Software licensing and public deployment remain subject to Principal Investigator, academic promoter, and institutional approval.",
-            "FENOTIPE Research disediakan secara ketat untuk penelaahan akademik, transparansi metodologis, dan demonstrasi pendidikan. Kedua aplikasi tidak ditujukan maupun disetujui untuk diagnosis klinis, penentuan terapi, atau pengganti pemeriksaan ekokardiografi standar. Tidak ada data tingkat pasien, basis data rumah sakit, atau narasi klinis yang disimpan pada situs web publik ini. Lisensi perangkat lunak dan publikasi terbuka tetap menunggu persetujuan Peneliti Utama, promotor, dan institusi.",
+            "This portal is intended strictly for academic review, scientific dissemination, and educational demonstration. Neither application is validated or intended for clinical diagnosis, therapeutic decision-making, or replacement of standard transthoracic echocardiography. Blinded clinical adjudication and independent multicenter external validation remain pending. No patient-level records, hospital databases, or clinical narratives are hosted on this public website.",
+            "Portal ini ditujukan khusus untuk penelaahan akademik, diseminasi ilmiah, dan demonstrasi pendidikan. Kedua aplikasi belum divalidasi secara klinis dan tidak dimaksudkan untuk diagnosis klinis, keputusan terapi, atau pengganti pemeriksaan ekokardiografi transtorakal standar. Adjudikasi klinis tersamar oleh dokter spesialis jantung dan validasi eksternal multisenter independen masih perlu dilaksanakan pada tahap lanjutan. Tidak ada data tingkat pasien, basis data rumah sakit, atau narasi klinis yang disimpan pada situs web publik ini.",
           )}
         />
       </main>
@@ -337,7 +342,6 @@ function LandingShell() {
       <GlobalFooter
         promovendus={RESEARCH_IDENTITY.promovendus}
         affiliation={`${locale === "id" ? RESEARCH_IDENTITY.departmentId : RESEARCH_IDENTITY.departmentEn}, ${RESEARCH_IDENTITY.location}`}
-        baselineVersion={RESEARCH_IDENTITY.baselineVersion}
         researchUseBanner={RESEARCH_USE_BANNER_TEXT[locale]}
       />
     </div>

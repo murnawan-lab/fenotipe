@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you reference the FENOTIPE doctoral research platform or methodological architecture during academic review, please cite the doctoral dissertation metadata below. Note: software license and public release terms are currently pending formal PI and institutional determination."
 title: "Development of a Machine Learning-Assisted Multidimensional Approach for Characterizing Cardiac Structure and Function Using Echocardiographic Data (FENOTIPE Research Ecosystem)"
 type: software
-version: "0.3.1-release-candidate"
-date-released: "2026-12-27"
+version: "0.4.0-academic-refinement"
+date-released: "2026-12-30"
 authors:
   - family-names: "Murdiati"
     given-names: "Sri"

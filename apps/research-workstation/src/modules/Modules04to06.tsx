@@ -2,6 +2,7 @@ import React from "react";
 import { useI18n } from "@fenotipe/internationalization";
 import { AGGREGATE_EVIDENCE } from "@fenotipe/research-evidence";
 import { LOCKED_MODELS } from "@fenotipe/scientific-engine";
+import { formatLocaleNumber, getClinicalParamLabel } from "@fenotipe/data-schema";
 import { FactorLoadingHeatmap } from "@fenotipe/visualization";
 import { MetricTile, ResearchUseCallout, SectionHeader, StatusBadge } from "@fenotipe/ui";
 import { useWorkstation } from "./WorkstationContext";
@@ -14,10 +15,11 @@ function parseNullableNum(raw: string): number | null {
 }
 
 /* ============================================================================
- * MODULE 04 — LVEF CALIBRATION (COMPONENT 1)
+ * MODULE 04 — LVEF CALIBRATION (COMPONENT I)
  * ============================================================================ */
 export function Module04LvefCalibration() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const isId = locale === "id";
   const ws = useWorkstation();
   const s1 = ws.assessment.study1;
   const s1Eval = AGGREGATE_EVIDENCE.study1.metrics.eval_all_1624;
@@ -34,47 +36,47 @@ export function Module04LvefCalibration() {
   return (
     <article>
       <SectionHeader
-        code={t("MODULE 04 · COMPONENT 1 — MEASUREMENT CALIBRATION", "MODUL 04 · KOMPONEN 1 — KALIBRASI PENGUKURAN")}
-        title={t("LVEF Measurement Calibration (Ridge α = 1.0 & LVEF < 40% Logit)", "Kalibrasi Pengukuran LVEF (Ridge α = 1,0 & Logit LVEF < 40%)")}
+        code={t("MODULE 04 · COMPONENT I — MEASUREMENT CALIBRATION", "MODUL 04 · KOMPONEN I — KALIBRASI PENGUKURAN")}
+        title={t("Left Ventricular Ejection Fraction Calibration", "Kalibrasi Pengukuran Fraksi Ejeksi Ventrikel Kiri")}
         subtitle={t(
-          "Calibrates Teichholz LVEF toward the Biplane Simpson reference comparator using 14 locked geometry and regional wall-motion predictors without undocumented clipping or individual prediction intervals.",
-          "Mengkalibrasi LVEF Teichholz menuju pembanding referensi Biplane Simpson menggunakan 14 prediktor geometri dan gerak dinding regional terkunci tanpa pemotongan tersembunyi atau interval prediksi individual.",
+          "Calibrates basal Teichholz LVEF toward the Biplane Simpson reference comparator using 14 left ventricular geometric and 17-segment regional wall-motion parameters, accompanied by a companion LVEF < 40% probability model.",
+          "Mengkalibrasi LVEF Teichholz basal menuju pembanding referensi Biplane Simpson menggunakan 14 parameter geometri ventrikel kiri dan gerak dinding regional 17 segmen, disertai model probabilitas pendamping LVEF < 40%.",
         )}
       />
 
       <div className="fn-metrics-grid">
         <MetricTile
-          label={t("Original Teichholz LVEF", "LVEF Teichholz Awal")}
-          value={s1.teichholzInputPct !== null ? `${s1.teichholzInputPct.toFixed(1)}%` : "N/A"}
-          sublabel={s1.lvefBandRaw ? `${t("Band", "Pita")}: ${s1.lvefBandRaw}` : t("Required (5–95%)", "Wajib (5–95%)")}
+          label={t("Recorded Teichholz LVEF", "LVEF Teichholz Tercatat")}
+          value={s1.teichholzInputPct !== null ? `${formatLocaleNumber(s1.teichholzInputPct, locale, 1)}%` : "—"}
+          sublabel={s1.lvefBandRaw ? `${t("Category", "Kategori")}: ${s1.lvefBandRaw}` : t("Required (5% to 95%)", "Wajib (5% hingga 95%)")}
           accent="slate"
         />
         <MetricTile
           label={t("Calibrated LVEF Estimate", "Estimasi LVEF Terkalibrasi")}
-          value={s1.eligible && s1.calibratedLvefPct !== null ? `${s1.calibratedLvefPct.toFixed(2)}%` : t("Ineligible", "Tidak Layak")}
-          sublabel={t("Statistical estimate — NOT true measured LVEF", "Estimasi statistik — BUKAN LVEF terukur sejati")}
+          value={s1.eligible && s1.calibratedLvefPct !== null ? `${formatLocaleNumber(s1.calibratedLvefPct, locale, 2)}%` : t("Not Eligible", "Tidak Layak")}
+          sublabel={t("Statistical adjustment, not direct Biplane measurement", "Penyesuaian statistik, bukan pengukuran Biplane langsung")}
           accent={s1.eligible ? "teal" : "amber"}
         />
         <MetricTile
-          label={t("Absolute / Signed Difference", "Selisih Absolut / Bertanda")}
+          label={t("Calibration Adjustment", "Penyesuaian Kalibrasi")}
           value={
             s1.deltaFromTeichholzPct !== null
-              ? `${Math.abs(s1.deltaFromTeichholzPct).toFixed(2)} pp`
-              : "N/A"
+              ? `${formatLocaleNumber(Math.abs(s1.deltaFromTeichholzPct), locale, 2)} pp`
+              : "—"
           }
           sublabel={
             s1.deltaFromTeichholzPct !== null
-              ? `${t("Signed", "Bertanda")}: ${s1.deltaFromTeichholzPct >= 0 ? "+" : ""}${s1.deltaFromTeichholzPct.toFixed(2)} pp · ${s1.reclassified ? t("Band reclassified", "Pita berubah") : t("Band unchanged", "Pita tetap")}`
+              ? `${t("Signed", "Bertanda")}: ${formatLocaleNumber(s1.deltaFromTeichholzPct, locale, 2, true)} pp · ${s1.reclassified ? t("Category changed", "Kategori berubah") : t("Category unchanged", "Kategori tetap")}`
               : ""
           }
           accent="navy"
         />
         <MetricTile
-          label={t("P(Biplane Comparator < 40%)", "P(Pembanding Biplane < 40%)")}
-          value={s1.probLvefLt40 !== null ? `${(s1.probLvefLt40 * 100).toFixed(2)}%` : "N/A"}
+          label={t("Probability Biplane < 40%", "Probabilitas Biplane < 40%")}
+          value={s1.probLvefLt40 !== null ? `${formatLocaleNumber(s1.probLvefLt40 * 100, locale, 2)}%` : "—"}
           sublabel={
             s1.predLvefLt40AtDevThreshold !== null
-              ? `${t("Locked thr", "Ambang terkunci")} ${s1.thresholdUsed} → ${s1.predLvefLt40AtDevThreshold ? t("Above", "Di atas") : t("Below", "Di bawah")}`
+              ? `${t("Threshold", "Ambang")} ${formatLocaleNumber(s1.thresholdUsed, locale, 4)} → ${s1.predLvefLt40AtDevThreshold ? t("Above", "Di atas") : t("Below", "Di bawah")}`
               : ""
           }
           accent="navy"
@@ -84,92 +86,94 @@ export function Module04LvefCalibration() {
       {/* Eligibility, Imputation & Optional Non-Leaking Biplane Comparator */}
       <div className="fn-two-col">
         <section className="fn-panel">
-          <h2>{t("Eligibility, Completeness & Imputation Audit", "Audit Kelayakan, Kelengkapan & Imputasi")}</h2>
+          <h2>{t("Eligibility, Completeness, and Imputation Summary", "Ringkasan Kelayakan, Kelengkapan, dan Imputasi")}</h2>
           <div style={{ marginBottom: 10, display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <StatusBadge status={s1.eligible ? "verified" : "caution"} text={s1.eligible ? t("ELIGIBLE", "LAYAK") : t("INELIGIBLE", "TIDAK LAYAK")} />
+            <StatusBadge status={s1.eligible ? "verified" : "caution"} text={s1.eligible ? t("ELIGIBLE", "LAYAK") : t("NOT ELIGIBLE", "TIDAK LAYAK")} />
             <StatusBadge status="info" text={`${t("Observed", "Teramati")}: ${s1.observedFeatureCount}/${s1.totalFeatureCount}`} />
             <StatusBadge
               status={s1.heavyImputationWarning ? "caution" : "info"}
-              text={`${t("Imputation fraction", "Fraksi imputasi")}: ${(s1.imputedFraction * 100).toFixed(1)}%`}
+              text={`${t("Imputation share", "Proporsi imputasi")}: ${formatLocaleNumber(s1.imputedFraction * 100, locale, 1)}%`}
             />
           </div>
           {!s1.eligible && (
             <ResearchUseCallout
               variant="amber"
-              title={t("Model-Specific Ineligibility", "Ketidaklayakan Spesifik-Model")}
-              text={s1.ineligibilityReasons.join(" • ")}
+              title={t("Model Eligibility Requirement Not Met", "Syarat Kelayakan Model Belum Terpenuhi")}
+              text={s1.ineligibilityReasons.join(" · ")}
             />
           )}
           {s1.eligible && (
             <p className="fn-small-muted">
               {s1.imputedFeatures.length > 0
-                ? `${t("Locked development-set medians imputed for:", "Median set pengembangan terkunci diimputasi untuk:")} ${s1.imputedFeatures.join(", ")}.`
-                : t("All 14 predictors were directly observed (0% median imputation).", "Seluruh 14 prediktor teramati langsung (0% imputasi median).")}
+                ? `${t("Development-cohort median imputed for:", "Median kohort pengembangan diimputasi untuk:")} ${s1.imputedFeatures
+                    .map((f) => getClinicalParamLabel(f, locale, { short: true }))
+                    .join(", ")}.`
+                : t("All 14 clinical parameters were directly observed (0% median imputation).", "Seluruh 14 parameter klinis teramati langsung (0% imputasi median).")}
             </p>
           )}
           {s1.applicabilityWarnings.length > 0 && (
             <ResearchUseCallout
               variant="amber"
-              title={t("Applicability Warnings", "Peringatan Aplikabilitas")}
-              text={s1.applicabilityWarnings.join(" • ")}
+              title={t("Applicability Notices", "Catatan Aplikabilitas")}
+              text={s1.applicabilityWarnings.join(" · ")}
             />
           )}
 
           {/* Optional Observed Biplane Comparator (strictly non-leaking) */}
           <div className="fn-ws-comparator-box" style={{ marginTop: 14 }}>
             <label htmlFor="ws-m04-biplane" style={{ fontSize: 12.5, fontWeight: 700, color: "#0F2537" }}>
-              {t("Optional Observed Biplane LVEF Comparator (%) — Research Comparison Only", "Pembanding LVEF Biplane Terukur Opsional (%) — Khusus Perbandingan Riset")}
+              {t("Optional Observed Biplane LVEF Comparator (%) for Research Comparison Only", "Pembanding LVEF Biplane Terukur Opsional (%) Khusus Perbandingan Penelitian")}
             </label>
             <input
               id="ws-m04-biplane"
               type="number"
               step="0.1"
-              placeholder={t("Leave blank if unavailable (never enters model)", "Kosongkan jika tidak tersedia (tidak masuk model)")}
+              placeholder={t("Leave blank if unavailable (never enters calculation)", "Kosongkan bila tidak tersedia (tidak masuk perhitungan)")}
               value={obsBp ?? ""}
               onChange={(e) => ws.setObservedBiplaneComparatorPct(parseNullableNum(e.target.value))}
               style={{ marginTop: 5, width: "100%", padding: "7px 9px", fontFamily: "var(--font-mono)", fontSize: 13, border: "1px solid #cbd5e1", borderRadius: 4 }}
             />
             {residualCal !== null && residualRaw !== null && (
               <div className="fn-small-muted" style={{ marginTop: 6 }}>
-                <strong>{t("Comparator Audit (Zero Target Leakage):", "Audit Pembanding (Nol Kebocoran Target):")}</strong>{" "}
+                <strong>{t("Comparison Residual (Zero Target Leakage):", "Residual Pembandingan (Nol Kebocoran Target):")}</strong>{" "}
                 {t("Raw Teichholz − Biplane =", "Teichholz Awal − Biplane =")}{" "}
-                <code>{residualRaw >= 0 ? "+" : ""}{residualRaw.toFixed(2)} pp</code> ·{" "}
+                <code>{formatLocaleNumber(residualRaw, locale, 2, true)} pp</code> ·{" "}
                 {t("Calibrated − Biplane =", "Terkalibrasi − Biplane =")}{" "}
-                <code>{residualCal >= 0 ? "+" : ""}{residualCal.toFixed(2)} pp</code>.
+                <code>{formatLocaleNumber(residualCal, locale, 2, true)} pp</code>.
               </div>
             )}
           </div>
         </section>
 
         <section className="fn-panel">
-          <h2>{t("Locked Temporal Validation Evidence & Boundaries", "Bukti Validasi Temporal Terkunci & Batasan")}</h2>
+          <h2>{t("Temporal Evaluation Reference and Interpretation Limits", "Referensi Evaluasi Temporal dan Batas Interpretasi")}</h2>
           <div className="fn-table-wrap">
             <table className="fn-table">
               <thead>
                 <tr>
-                  <th>{t("Metric (Temporal Eval n = 1,624)", "Metrik (Eval Temporal n = 1.624)")}</th>
+                  <th>{t("Metric (Temporal Evaluation n = 1,624)", "Metrik (Evaluasi Temporal n = 1.624)")}</th>
                   <th>{t("Raw Teichholz", "Teichholz Awal")}</th>
-                  <th>{t("Locked Ridge (α = 1.0)", "Ridge Terkunci (α = 1,0)")}</th>
+                  <th>{t("Calibrated Ridge (α = 1.0)", "Ridge Terkalibrasi (α = 1,0)")}</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td>MAE</td><td>{s1Eval.raw.mae.toFixed(2)} pp</td><td><strong>{s1Eval.f3_ridge.mae.toFixed(2)} pp</strong> (−0.78 pp)</td></tr>
-                <tr><td>RMSE</td><td>{s1Eval.raw.rmse.toFixed(2)} pp</td><td><strong>{s1Eval.f3_ridge.rmse.toFixed(2)} pp</strong></td></tr>
-                <tr><td>Bias (Mean Diff)</td><td>+{s1Eval.raw.bias.toFixed(2)} pp</td><td><strong>{s1Eval.f3_ridge.bias.toFixed(2)} pp</strong></td></tr>
-                <tr><td>95% LoA Width</td><td>{s1Eval.raw.loa_width.toFixed(2)} pp</td><td><strong>{s1Eval.f3_ridge.loa_width.toFixed(2)} pp</strong></td></tr>
-                <tr><td>R²</td><td>{s1Eval.raw.r2.toFixed(4)}</td><td><strong>{s1Eval.f3_ridge.r2.toFixed(4)}</strong></td></tr>
-                <tr><td>3-Band Discordance</td><td>18.17%</td><td><strong>15.21%</strong></td></tr>
-                <tr><td>Companion LVEF &lt; 40%</td><td>—</td><td><strong>AUROC 0.9803 · AUPRC 0.9778</strong></td></tr>
+                <tr><td>{t("Mean Absolute Error (MAE)", "Galat Absolut Rerata (MAE)")}</td><td>{formatLocaleNumber(s1Eval.raw.mae, locale, 2)} pp</td><td><strong>{formatLocaleNumber(s1Eval.f3_ridge.mae, locale, 2)} pp</strong> ({formatLocaleNumber(-0.78, locale, 2)} pp)</td></tr>
+                <tr><td>{t("Root Mean Square Error (RMSE)", "Akar Galat Kuadrat Rerata (RMSE)")}</td><td>{formatLocaleNumber(s1Eval.raw.rmse, locale, 2)} pp</td><td><strong>{formatLocaleNumber(s1Eval.f3_ridge.rmse, locale, 2)} pp</strong></td></tr>
+                <tr><td>{t("Systematic Bias (Mean Difference)", "Bias Sistematis (Selisih Rerata)")}</td><td>{formatLocaleNumber(s1Eval.raw.bias, locale, 2, true)} pp</td><td><strong>{formatLocaleNumber(s1Eval.f3_ridge.bias, locale, 2, true)} pp</strong></td></tr>
+                <tr><td>{t("95% Limits of Agreement Width", "Lebar Batas Kesepakatan 95%")}</td><td>{formatLocaleNumber(s1Eval.raw.loa_width, locale, 2)} pp</td><td><strong>{formatLocaleNumber(s1Eval.f3_ridge.loa_width, locale, 2)} pp</strong></td></tr>
+                <tr><td>{t("Coefficient of Determination (R²)", "Koefisien Determinasi (R²)")}</td><td>{formatLocaleNumber(s1Eval.raw.r2, locale, 4)}</td><td><strong>{formatLocaleNumber(s1Eval.f3_ridge.r2, locale, 4)}</strong></td></tr>
+                <tr><td>{t("Three-Category Discordance", "Diskordansi Tiga Kategori")}</td><td>{formatLocaleNumber(18.17, locale, 2)}%</td><td><strong>{formatLocaleNumber(15.21, locale, 2)}%</strong></td></tr>
+                <tr><td>{t("Companion LVEF < 40% Discrimination", "Diskriminasi Pendamping LVEF < 40%")}</td><td>—</td><td><strong>AUROC {formatLocaleNumber(0.9803, locale, 4)} · AUPRC {formatLocaleNumber(0.9778, locale, 4)}</strong></td></tr>
               </tbody>
             </table>
           </div>
           <div style={{ marginTop: 12 }}>
             <ResearchUseCallout
               variant="amber"
-              title={t("Mandatory Interpretation Safeguards", "Pengaman Interpretasi Wajib")}
+              title={t("How to Interpret Calibrated LVEF and Its Limits", "Cara Menafsirkan LVEF Terkalibrasi dan Batasannya")}
               text={t(
-                "Calibrated LVEF is a statistical adjustment toward the Biplane comparator, NOT the true biological LVEF. Population-level Bland–Altman limits (15.59 pp) are NOT individual prediction intervals, no undocumented output clipping is applied, and calibration does not replace direct Biplane assessment.",
-                "LVEF terkalibrasi adalah penyesuaian statistik terhadap pembanding Biplane, BUKAN LVEF biologis sejati. Batas Bland–Altman tingkat populasi (15,59 pp) BUKAN interval prediksi individual, tidak ada pemotongan keluaran tersembunyi, dan kalibrasi tidak menggantikan pengukuran Biplane langsung.",
+                "Calibrated LVEF represents a statistical adjustment toward Biplane Simpson rather than true biological LVEF. Population Bland–Altman limits (15.59 pp) remain clinically wide and are not individual prediction intervals; calibration never replaces direct Biplane imaging.",
+                "Nilai LVEF terkalibrasi merupakan penyesuaian statistik terhadap Biplane Simpson, bukan LVEF biologis sejati. Batas kesepakatan Bland–Altman tingkat populasi (15,59 pp) tetap lebar secara klinis dan bukan interval prediksi individual; kalibrasi tidak menggantikan pencitraan Biplane langsung.",
               )}
             />
           </div>
@@ -179,22 +183,22 @@ export function Module04LvefCalibration() {
       {/* Exact Standardized Linear Decomposition */}
       {s1.eligible && (
         <section className="fn-panel" style={{ marginTop: 16 }}>
-          <h2>{t("Exact Ridge Regression Standardized Terms (βᵢ · zᵢ)", "Suku Linier Terstandar Regresi Ridge Eksak (βᵢ · zᵢ)")}</h2>
+          <h2>{t("Standardized Additive Regression Contributions (βᵢ · zᵢ)", "Rincian Kontribusi Aditif Regresi Terstandar (βᵢ · zᵢ)")}</h2>
           <p className="fn-small-muted">
             {t(
-              `Intercept β₀ = ${LOCKED_MODELS.study1Ridge.intercept.toFixed(4)}%. Each row displays exact locked z-score and additive linear contribution (not causal effects).`,
-              `Intersep β₀ = ${LOCKED_MODELS.study1Ridge.intercept.toFixed(4)}%. Setiap baris menampilkan z-score terkunci dan kontribusi linier aditif eksak (bukan efek kausal).`,
+              `Model intercept β₀ = ${formatLocaleNumber(LOCKED_MODELS.study1Ridge.intercept, locale, 4)}%. Each row displays the exact standardized score and additive linear contribution to calibrated LVEF. These are mathematical regression terms, not causal physiological effects.`,
+              `Intersep model β₀ = ${formatLocaleNumber(LOCKED_MODELS.study1Ridge.intercept, locale, 4)}%. Setiap baris memperlihatkan skor baku dan kontribusi aditif linear terhadap LVEF terkalibrasi. Nilai ini merupakan suku matematis regresi, bukan efek kausal fisiologis.`,
             )}
           </p>
           <div className="fn-table-wrap">
             <table className="fn-table">
               <thead>
                 <tr>
-                  <th>{t("Feature", "Fitur")}</th>
-                  <th>{t("Effective Value", "Nilai Efektif")}</th>
-                  <th>{t("Source", "Sumber")}</th>
-                  <th>z-score</th>
-                  <th>{t("Additive Term (pp)", "Suku Aditif (pp)")}</th>
+                  <th>{t("Clinical Parameter", "Parameter Klinis")}</th>
+                  <th className="fn-num">{t("Effective Value", "Nilai Efektif")}</th>
+                  <th>{t("Data Source", "Sumber Data")}</th>
+                  <th className="fn-num">{t("Standardized z", "Skor z Baku")}</th>
+                  <th className="fn-num">{t("Additive Term (pp)", "Suku Aditif (pp)")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -202,11 +206,11 @@ export function Module04LvefCalibration() {
                   const isImp = s1.imputedFeatures.includes(fc.feature);
                   return (
                     <tr key={fc.feature}>
-                      <td><code>{fc.feature}</code></td>
-                      <td><code>{fc.value.toFixed(3)}</code></td>
+                      <td><strong>{getClinicalParamLabel(fc.feature, locale, { short: true, includeUnit: true })}</strong></td>
+                      <td className="fn-num"><code>{formatLocaleNumber(fc.value, locale, 3)}</code></td>
                       <td>{isImp ? <StatusBadge status="caution" text={t("Median Imputed", "Imputasi Median")} /> : t("Observed", "Teramati")}</td>
-                      <td><code>{fc.standardized >= 0 ? "+" : ""}{fc.standardized.toFixed(3)}</code></td>
-                      <td><code>{fc.contribution >= 0 ? "+" : ""}{fc.contribution.toFixed(3)} pp</code></td>
+                      <td className="fn-num"><code>{formatLocaleNumber(fc.standardized, locale, 3, true)}</code></td>
+                      <td className="fn-num"><code>{formatLocaleNumber(fc.contribution, locale, 3, true)} pp</code></td>
                     </tr>
                   );
                 })}
@@ -220,10 +224,11 @@ export function Module04LvefCalibration() {
 }
 
 /* ============================================================================
- * MODULE 05 — MR CHARACTERIZATION (COMPONENT 2 — LOCKED B5)
+ * MODULE 05 — MR CHARACTERIZATION (COMPONENT II)
  * ============================================================================ */
 export function Module05MrCharacterization() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const isId = locale === "id";
   const ws = useWorkstation();
   const s2 = ws.assessment.study2;
   const s2Rows = AGGREGATE_EVIDENCE.study2.ablation_fixed_thr;
@@ -237,43 +242,43 @@ export function Module05MrCharacterization() {
   return (
     <article>
       <SectionHeader
-        code={t("MODULE 05 · COMPONENT 2 — MULTIDOMAIN MR CHARACTERIZATION", "MODUL 05 · KOMPONEN 2 — KARAKTERISASI MR MULTIDOMAIN")}
-        title={t("Cross-Sectional Multidomain MR ≥ 3 Characterization (Locked B5 L2 Logit)", "Karakterisasi MR ≥ 3 Multidomain Potong-Lintang (Logit L2 B5 Terkunci)")}
+        code={t("MODULE 05 · COMPONENT II — MULTIDOMAIN MR CHARACTERIZATION", "MODUL 05 · KOMPONEN II — KARAKTERISASI MR MULTIDOMAIN")}
+        title={t("Cross-Sectional Multidomain Mitral Regurgitation Characterization", "Karakterisasi Multidomain Lintas-Seksional Regurgitasi Mitral")}
         subtitle={t(
-          "Evaluates the probability of contemporaneously documented MR grade >= 3 from 19 non-MR-defining echocardiographic variables across global/regional ventricular, chamber remodeling, filling, and right-sided domains.",
-          "Mengevaluasi probabilitas MR derajat >= 3 yang terdokumentasi secara kontemporer dari 19 variabel ekokardiografi non-pendefinisi MR pada domain ventrikel global/regional, remodeling ruang, pengisian, dan sisi kanan.",
+          "Estimates the contemporaneous probability of documented mitral regurgitation ≥ grade 3 using 19 non-MR echocardiographic parameters spanning ventricular mechanics, chamber remodeling, diastolic filling, and right-heart indices.",
+          "Mengestimasi probabilitas kontemporer regurgitasi mitral terdokumentasi ≥ derajat 3 dari 19 parameter ekokardiografi bebas variabel MR yang mencakup mekanika ventrikel, remodeling ruang, pengisian diastolik, dan indikator jantung kanan.",
         )}
       />
 
       <div className="fn-metrics-grid">
         <MetricTile
-          label={t("Contemporaneous P(MR ≥ 3)", "P(MR ≥ 3) Kontemporer")}
-          value={s2.eligible && s2.probMrGe3 !== null ? `${(s2.probMrGe3 * 100).toFixed(2)}%` : t("Ineligible", "Tidak Layak")}
-          sublabel={s2.probMrGe3 !== null ? `p = ${s2.probMrGe3.toFixed(4)}` : s2.ineligibilityReasons[0] ?? ""}
+          label={t("Cross-Sectional P(MR ≥ Grade 3)", "Probabilitas Lintas-Seksional MR ≥ 3")}
+          value={s2.eligible && s2.probMrGe3 !== null ? `${formatLocaleNumber(s2.probMrGe3 * 100, locale, 2)}%` : t("Not Eligible", "Tidak Layak")}
+          sublabel={s2.probMrGe3 !== null ? `p = ${formatLocaleNumber(s2.probMrGe3, locale, 4)}` : t("Outside analytic domain", "Di luar domain analitik")}
           accent={s2.eligible ? "teal" : "amber"}
         />
         <MetricTile
-          label={t("Locked Threshold (0.0458)", "Ambang Terkunci (0,0458)")}
+          label={t("Operating Threshold (0.0458)", "Titik Operasi (0,0458)")}
           value={
             s2.predMrGe3AtDevThreshold === null
-              ? "N/A"
+              ? "—"
               : s2.predMrGe3AtDevThreshold
                 ? t("Above Threshold", "Di Atas Ambang")
                 : t("Below Threshold", "Di Bawah Ambang")
           }
-          sublabel={t("Fixed development Youden threshold", "Ambang Youden pengembangan tetap")}
+          sublabel={t("Fixed development Youden threshold", "Ambang Youden tetap dari kohort pengembangan")}
           accent="navy"
         />
         <MetricTile
-          label={t("Documented MR Grade (Ref Only)", "Derajat MR Tercatat (Ref Saja)")}
-          value={ws.input.mr_severity_ord !== null && ws.input.mr_severity_ord !== undefined ? `Grade ${ws.input.mr_severity_ord}` : t("Undocumented", "Tidak Tercatat")}
-          sublabel={t("Strictly excluded from B5 predictors", "Dikecualikan ketat dari prediktor B5")}
+          label={t("Documented MR Grade (Reference Only)", "Derajat MR Tercatat (Referensi Saja)")}
+          value={ws.input.mr_severity_ord !== null && ws.input.mr_severity_ord !== undefined ? `${t("Grade", "Derajat")} ${ws.input.mr_severity_ord}` : t("Undocumented", "Tidak Tercatat")}
+          sublabel={t("Strictly excluded from model predictors", "Dikeluarkan ketat dari prediktor model")}
           accent="slate"
         />
         <MetricTile
-          label={t("Observed / Imputed (19 Feats)", "Teramati / Imputasi (19 Fitur)")}
+          label={t("Observed Clinical Predictors", "Prediktor Klinis Teramati")}
           value={`${s2.observedFeatureCount} / ${s2.totalFeatureCount}`}
-          sublabel={`${t("Imputed", "Diimputasi")}: ${(s2.imputedFraction * 100).toFixed(1)}% · ${t("Locked criteria met:", "Kriteria terkunci:")} ${s2.lockedInclusionCriteriaMet ? "Yes" : "No"}`}
+          sublabel={`${t("Imputed", "Diimputasi")}: ${formatLocaleNumber(s2.imputedFraction * 100, locale, 1)}% · ${t("Domain eligible", "Kriteria domain")}: ${s2.lockedInclusionCriteriaMet ? t("Yes", "Ya") : t("No", "Tidak")}`}
           accent={s2.heavyImputationWarning ? "amber" : "slate"}
         />
       </div>
@@ -283,10 +288,10 @@ export function Module05MrCharacterization() {
           variant="amber"
           title={
             s2.lockedInclusionCriteriaMet
-              ? t("Software Safeguard Pause (Locked Research Inclusion Criteria Met)", "Jeda Pengaman Perangkat Lunak (Kriteria Inklusi Riset Terpenuhi)")
-              : t("Locked Domain Exclusion / Ineligibility", "Eksklusi / Ketidaklayakan Domain Terkunci")
+              ? t("Applicability Guard Active (Analytic Domain Criteria Met)", "Pengaman Aplikabilitas Aktif (Kriteria Domain Terpenuhi)")
+              : t("Excluded From Component II Analytic Domain", "Dikecualikan dari Domain Analitik Komponen II")
           }
-          text={s2.ineligibilityReasons.join(" • ")}
+          text={s2.ineligibilityReasons.join(" · ")}
         />
       )}
 
@@ -294,56 +299,93 @@ export function Module05MrCharacterization() {
         <div style={{ marginTop: 12 }}>
           <ResearchUseCallout
             variant="amber"
-            title={t("Component 2 Applicability Notices", "Pemberitahuan Aplikabilitas Komponen 2")}
-            text={s2.applicabilityWarnings.join(" • ")}
+            title={t("Component II Applicability Notices", "Catatan Aplikabilitas Komponen II")}
+            text={s2.applicabilityWarnings.join(" · ")}
           />
         </div>
       )}
 
-      {/* Domain Summary + B0 Global Comparison Disclosure */}
+      {/* Domain Summary + Global Comparator Disclosure */}
       <div className="fn-two-col" style={{ marginTop: 16 }}>
         <section className="fn-panel">
-          <h2>{t("Multidomain Input Profile Summary", "Ringkasan Profil Input Multidomain")}</h2>
+          <h2>{t("Multidomain Clinical Input Summary", "Ringkasan Masukan Klinis Multidomain")}</h2>
           <div className="fn-table-wrap">
             <table className="fn-table">
               <thead>
-                <tr><th>{t("Clinical Domain", "Domain Klinis")}</th><th>{t("Observed Input Values", "Nilai Input Teramati")}</th></tr>
+                <tr><th>{t("Clinical Domain", "Domain Klinis")}</th><th>{t("Observed Measurements", "Nilai Pengukuran Teramati")}</th></tr>
               </thead>
               <tbody>
-                <tr><td>{t("Global & Regional Ventricular", "Ventrikel Global & Regional")}</td><td>Primary LVEF: <code>{ws.input.lvef_primary_pct ?? "—"}%</code> · WMSI: <code>{ws.assessment.wallMotion.wmsi_17seg?.toFixed(3) ?? "—"}</code> · PM Proxy: <code>{ws.assessment.wallMotion.wmsi_pm_posteromedial?.toFixed(3) ?? "—"}</code></td></tr>
-                <tr><td>{t("Chamber Remodeling", "Remodeling Ruang")}</td><td>LVIDd: <code>{ws.input.lvidd_mm ?? "—"} mm</code> · LVIDs: <code>{ws.input.lvids_mm ?? "—"} mm</code> · LVMI: <code>{ws.input.lvmi_g_m2 ?? "—"}</code> · LA: <code>{ws.input.la_dim_mm ?? "—"} mm</code> · LA/Ao: <code>{ws.input.la_ao_ratio ?? "—"}</code></td></tr>
-                <tr><td>{t("Filling, Rhythm & Right Heart", "Pengisian, Ritme & Jantung Kanan")}</td><td>E/A: <code>{ws.input.e_a_ratio ?? "—"}</code> · E/e': <code>{ws.input.e_e_prime_ratio ?? "—"}</code> · DT: <code>{ws.input.dt_ms ?? "—"} ms</code> · AF: <code>{ws.input.dx_arrhythmia_af ?? "—"}</code> · TR: <code>{ws.input.tr_severity_ord ?? "—"}</code> · TAPSE: <code>{ws.input.tapse_cm ?? "—"} cm</code></td></tr>
-                <tr><td>{t("Exclusion / Domain Status", "Status Eksklusi / Domain")}</td><td>RHD / Primary Valve: <code>{ws.input.has_rhd_or_primary_valve_dx === true ? "Documented Present (Excluded)" : ws.input.has_rhd_or_primary_valve_dx === false ? "Documented Absent" : "Unknown / Unconfirmed"}</code></td></tr>
+                <tr>
+                  <td><strong>{t("Global & Regional Ventricular", "Ventrikel Global & Regional")}</strong></td>
+                  <td>
+                    {t("Primary LVEF", "LVEF Primer")}: <code>{ws.input.lvef_primary_pct !== null && ws.input.lvef_primary_pct !== undefined ? `${formatLocaleNumber(ws.input.lvef_primary_pct, locale, 1)}%` : "—"}</code> · WMSI: <code>{ws.assessment.wallMotion.wmsi_17seg !== null ? formatLocaleNumber(ws.assessment.wallMotion.wmsi_17seg, locale, 3) : "—"}</code> · {t("Posteromedial Proxy", "Proksi Posteromedial")}: <code>{ws.assessment.wallMotion.wmsi_pm_posteromedial !== null ? formatLocaleNumber(ws.assessment.wallMotion.wmsi_pm_posteromedial, locale, 3) : "—"}</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>{t("Chamber Remodeling", "Remodeling Ruang Jantung")}</strong></td>
+                  <td>
+                    LVIDd: <code>{ws.input.lvidd_mm ?? "—"} mm</code> · LVIDs: <code>{ws.input.lvids_mm ?? "—"} mm</code> · LVMI: <code>{ws.input.lvmi_g_m2 ?? "—"} g/m²</code> · LA: <code>{ws.input.la_dim_mm ?? "—"} mm</code> · LA/Ao: <code>{ws.input.la_ao_ratio ?? "—"}</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>{t("Diastolic Filling, Rhythm & Right Heart", "Pengisian Diastolik, Irama & Jantung Kanan")}</strong></td>
+                  <td>
+                    E/A: <code>{ws.input.e_a_ratio ?? "—"}</code> · E/e′: <code>{ws.input.e_e_prime_ratio ?? "—"}</code> · DT: <code>{ws.input.dt_ms ?? "—"} {t("ms", "mdtk")}</code> · AF: <code>{ws.input.dx_arrhythmia_af === 1 ? t("Yes", "Ada") : ws.input.dx_arrhythmia_af === 0 ? t("No", "Tidak") : "—"}</code> · TR: <code>{ws.input.tr_severity_ord ?? "—"}</code> · TAPSE: <code>{ws.input.tapse_cm ?? "—"} cm</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>{t("Exclusion / Domain Status", "Status Eksklusi / Domain")}</strong></td>
+                  <td>
+                    {t("Rheumatic / Primary Valve", "Rematik / Katup Primer")}:{" "}
+                    <code>
+                      {ws.input.has_rhd_or_primary_valve_dx === true
+                        ? t("Documented present (excluded)", "Terdokumentasi ada (dikecualikan)")
+                        : ws.input.has_rhd_or_primary_valve_dx === false
+                          ? t("Documented absent", "Terdokumentasi tidak ada")
+                          : t("Unconfirmed", "Belum terkonfirmasi")}
+                    </code>
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
         </section>
 
         <section className="fn-panel">
-          <h2>{t("B0 Global vs B5 Multidomain Evidence & Availability Disclosure", "Bukti B0 Global vs B5 Multidomain & Pengungkapan Ketersediaan")}</h2>
+          <h2>{t("Global Indices vs Multidomain Benchmark", "Perbandingan Indeks Global dan Model Multidomain")}</h2>
           <ResearchUseCallout
             variant="navy"
-            title={t("Individual-Level B0 Inference Unavailable (Verified Artifact Audit)", "Inferensi B0 Tingkat Individual Tidak Tersedia (Audit Artefak Terverifikasi)")}
+            title={t("Aggregate Comparator Availability Disclosure", "Pengungkapan Ketersediaan Pembanding Agregat")}
             text={t(
-              "No full-precision locked B0_Global scikit-learn estimator artifact was serialized in FENOTIPE-LOCKED-v3.0-2026-12-26. In accordance with scientific integrity rules, B0 probabilities are NOT reconstructed from rounded tables or fabricated. The verified aggregate temporal comparison (n = 2,900; 199 events) is shown below.",
-              "Tidak ada artefak estimator scikit-learn B0_Global presisi penuh terkunci pada FENOTIPE-LOCKED-v3.0-2026-12-26. Sesuai aturan integritas ilmiah, probabilitas B0 TIDAK direkonstruksi dari koefisien dibulatkan maupun direkayasa. Perbandingan agregat temporal terverifikasi (n = 2.900; 199 kejadian) ditampilkan di bawah.",
+              "Only the full multidomain L2 logistic model was retained as a frozen full-precision estimator; no separate individual-level four-index global estimator artifact was stored. Therefore, individual global-only probabilities are never approximated from rounded tables. The verified aggregate temporal comparison (n = 2,900; 199 events) is shown below.",
+              "Hanya model logistik L2 multidomain penuh yang disimpan sebagai estimator presisi penuh terkunci; tidak tersimpan artefak estimator terpisah untuk model empat indeks global tingkat individu. Oleh karena itu, probabilitas indeks global individu tidak pernah direkonstruksi dari tabel terbulatkan. Perbandingan agregat temporal terverifikasi (n = 2.900; 199 kejadian) ditampilkan di bawah.",
             )}
           />
           <div className="fn-table-wrap" style={{ marginTop: 10 }}>
             <table className="fn-table">
               <thead>
-                <tr><th>{t("Model Block", "Blok Model")}</th><th>AUROC</th><th>AUPRC</th><th>Brier</th></tr>
+                <tr><th>{t("Predictor Architecture", "Arsitektur Prediktor")}</th><th className="fn-num">AUROC</th><th className="fn-num">AUPRC</th><th className="fn-num">Brier</th></tr>
               </thead>
               <tbody>
-                <tr><td>B0 (4 Conventional Global Predictors)</td><td><code>{Number(b0?.auroc ?? 0.7539).toFixed(4)}</code></td><td><code>{Number(b0?.auprc ?? 0.1989).toFixed(4)}</code></td><td><code>{Number(b0?.brier ?? 0.0597).toFixed(4)}</code></td></tr>
-                <tr><td><strong>B5 Multidomain L2 (19 Feats, Active)</strong></td><td><strong><code>{Number(b5?.auroc ?? 0.8863).toFixed(4)}</code></strong></td><td><strong><code>{Number(b5?.auprc ?? 0.379).toFixed(4)}</code></strong></td><td><strong><code>{Number(b5?.brier ?? 0.0518).toFixed(4)}</code></strong></td></tr>
+                <tr>
+                  <td>{t("Four Conventional Global Indices", "Empat Indeks Global Konvensional")}</td>
+                  <td className="fn-num"><code>{formatLocaleNumber(Number(b0?.auroc ?? 0.7539), locale, 4)}</code></td>
+                  <td className="fn-num"><code>{formatLocaleNumber(Number(b0?.auprc ?? 0.1989), locale, 4)}</code></td>
+                  <td className="fn-num"><code>{formatLocaleNumber(Number(b0?.brier ?? 0.0597), locale, 4)}</code></td>
+                </tr>
+                <tr>
+                  <td><strong>{t("Multidomain 19-Parameter L2 Logistic (Active)", "Logistik L2 Multidomain 19 Parameter (Aktif)")}</strong></td>
+                  <td className="fn-num"><strong><code>{formatLocaleNumber(Number(b5?.auroc ?? 0.8863), locale, 4)}</code></strong></td>
+                  <td className="fn-num"><strong><code>{formatLocaleNumber(Number(b5?.auprc ?? 0.379), locale, 4)}</code></strong></td>
+                  <td className="fn-num"><strong><code>{formatLocaleNumber(Number(b5?.brier ?? 0.0518), locale, 4)}</code></strong></td>
+                </tr>
               </tbody>
             </table>
           </div>
           <p className="fn-small-muted" style={{ marginTop: 8 }}>
             {t(
-              "Nominal vs BH-FDR Regional Findings: Mid-inferior segment 10 survived BH-FDR correction (adjusted OR 1.462, q = 0.0166), whereas the composite posteromedial-supporting wall proxy was nominal (raw p = 0.0126) and borderline after BH-FDR (OR 1.450, q = 0.0504). Nonlinear tree models (RF AUROC 0.8891, p = 0.600; HGB AUROC 0.8812, p = 0.358) showed no statistically discernible gain (nonsignificance != equivalence).",
-              "Temuan Regional Nominal vs BH-FDR: Segmen mid-inferior 10 lolos koreksi BH-FDR (OR 1,462, q = 0,0166), sedangkan proksi dinding penyangga posteromedial bersifat nominal (p mentah = 0,0126) dan di ambang batas pasca-BH-FDR (OR 1,450, q = 0,0504). Model pohon non-linear (RF 0,8891, p = 0,600; HGB 0,8812, p = 0,358) tidak menunjukkan peningkatan signifikan (non-signifikansi bukan bukti ekuivalensi).",
+              "Regional Multiplicity Transparency: Mid-Inferior Segment 10 remained associated after Benjamini–Hochberg FDR control (adjusted OR 1.462, q = 0.0166), whereas the composite posteromedial wall proxy was nominal (raw p = 0.0126) and borderline after FDR (OR 1.450, q = 0.0504). Tree ensembles (Random Forest AUROC 0.8891, p = 0.600; Histogram Gradient Boosting AUROC 0.8812, p = 0.358) showed no statistically discernible gain over regularized logistic regression.",
+              "Transparansi Uji Jamak Regional: Segmen 10 Mid-Inferior tetap berasosiasi pascakendali FDR Benjamini–Hochberg (OR 1,462; q = 0,0166), sedangkan proksi komposit dinding posteromedial bersifat nominal (p = 0,0126) dan berada di ambang batas pasca-FDR (OR 1,450; q = 0,0504). Model ansambel pohon (Random Forest AUROC 0,8891, p = 0,600; Histogram Gradient Boosting AUROC 0,8812, p = 0,358) tidak menunjukkan keunggulan yang dapat dibedakan secara statistik terhadap regresi logistik teregularisasi.",
             )}
           </p>
         </section>
@@ -352,24 +394,24 @@ export function Module05MrCharacterization() {
       {/* Exact Standardized Log-Odds Additive Contributions */}
       {s2.eligible && (
         <section className="fn-panel" style={{ marginTop: 16 }}>
-          <h2>{t("Exact Standardized Log-Odds Additive Feature Terms (βᵢ · zᵢ)", "Suku Fitur Aditif Log-Odds Terstandar Eksak (βᵢ · zᵢ)")}</h2>
+          <h2>{t("Standardized Additive Log-Odds Contributions (βᵢ · zᵢ)", "Rincian Kontribusi Aditif Log-Odds Terstandar (βᵢ · zᵢ)")}</h2>
           <ResearchUseCallout
             variant="amber"
-            title={t("Strictly Mathematical Log-Odds Terms — NOT Causal Effects or SHAP Values", "Murni Suku Log-Odds Matematis — BUKAN Efek Kausal atau Nilai SHAP")}
+            title={t("Model Contributions Are Mathematical Log-Odds Terms, Not Causal Effects", "Kontribusi Model adalah Suku Log-Odds Matematis, Bukan Efek Kausal")}
             text={t(
-              `Intercept β₀ = ${LOCKED_MODELS.study2LogitMr.intercept.toFixed(4)}. Values below represent exact linear terms in the standardized logistic equation and MUST NOT be interpreted as causal mechanisms, SHAP attributions, future MR risk, confirmed functional MR, or quantitative PISA severity.`,
-              `Intersep β₀ = ${LOCKED_MODELS.study2LogitMr.intercept.toFixed(4)}. Nilai di bawah merupakan suku linier eksak pada persamaan logistik terstandar dan TIDAK BOLEH ditafsirkan sebagai mekanisme kausal, atribusi SHAP, risiko MR masa depan, MR fungsional terkonfirmasi, atau keparahan PISA kuantitatif.`,
+              `Intercept β₀ = ${formatLocaleNumber(LOCKED_MODELS.study2LogitMr.intercept, locale, 4)}. Values below represent exact additive terms in the standardized logistic equation and must not be interpreted as causal pathways, SHAP attributions, future MR risk, confirmed functional MR etiology, or quantitative PISA severity.`,
+              `Intersep β₀ = ${formatLocaleNumber(LOCKED_MODELS.study2LogitMr.intercept, locale, 4)}. Nilai di bawah merupakan suku aditif eksak dalam persamaan logistik terstandar dan tidak boleh ditafsirkan sebagai jalur kausal, atribusi SHAP, risiko MR masa depan, etiologi MR fungsional terkonfirmasi, ataupun keparahan PISA kuantitatif.`,
             )}
           />
           <div className="fn-table-wrap" style={{ marginTop: 10 }}>
             <table className="fn-table">
               <thead>
                 <tr>
-                  <th>{t("Feature (Sorted by |Term|)", "Fitur (Urut |Suku|)")}</th>
-                  <th>{t("Effective Value", "Nilai Efektif")}</th>
-                  <th>{t("Source", "Sumber")}</th>
-                  <th>z-score</th>
-                  <th>{t("Standardized Log-Odds Term", "Suku Log-Odds Terstandar")}</th>
+                  <th>{t("Clinical Parameter (Ordered by Magnitude)", "Parameter Klinis (Urut Besaran)")}</th>
+                  <th className="fn-num">{t("Effective Value", "Nilai Efektif")}</th>
+                  <th>{t("Data Source", "Sumber Data")}</th>
+                  <th className="fn-num">{t("Standardized z", "Skor z Baku")}</th>
+                  <th className="fn-num">{t("Log-Odds Term", "Suku Log-Odds")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -377,11 +419,11 @@ export function Module05MrCharacterization() {
                   const isImp = s2.imputedFeatures.includes(fc.feature);
                   return (
                     <tr key={fc.feature}>
-                      <td><code>{fc.feature}</code></td>
-                      <td><code>{fc.value.toFixed(3)}</code></td>
+                      <td><strong>{getClinicalParamLabel(fc.feature, locale, { short: true, includeUnit: true })}</strong></td>
+                      <td className="fn-num"><code>{formatLocaleNumber(fc.value, locale, 3)}</code></td>
                       <td>{isImp ? <StatusBadge status="caution" text={t("Median Imputed", "Imputasi Median")} /> : t("Observed", "Teramati")}</td>
-                      <td><code>{fc.standardized >= 0 ? "+" : ""}{fc.standardized.toFixed(3)}</code></td>
-                      <td><code>{fc.logOddsContribution >= 0 ? "+" : ""}{fc.logOddsContribution.toFixed(4)}</code></td>
+                      <td className="fn-num"><code>{formatLocaleNumber(fc.standardized, locale, 3, true)}</code></td>
+                      <td className="fn-num"><code>{formatLocaleNumber(fc.logOddsContribution, locale, 4, true)}</code></td>
                     </tr>
                   );
                 })}
@@ -395,10 +437,11 @@ export function Module05MrCharacterization() {
 }
 
 /* ============================================================================
- * MODULE 06 — CONTINUOUS MULTIDIMENSIONAL PHENOMAPPING (COMPONENT 3 — VARS14)
+ * MODULE 06 — CONTINUOUS MULTIDIMENSIONAL PHENOMAPPING (COMPONENT III)
  * ============================================================================ */
 export function Module06Phenomapping() {
   const { locale, t } = useI18n();
+  const isId = locale === "id";
   const ws = useWorkstation();
   const s3 = ws.assessment.study3;
   const efa = LOCKED_MODELS.study3OrientedEfa;
@@ -406,40 +449,44 @@ export function Module06Phenomapping() {
   const factorsMeta = [
     {
       key: "F1" as const,
-      nameEn: "F1: Systolic Dysfunction and Regional Wall Motion",
-      nameId: "F1: Disfungsi Sistolik dan Gerak Dinding Regional",
-      descEn: "Higher positive signed coordinates indicate lower primary LVEF, elevated WMSI, higher spatial wall-motion dispersion, and posteromedial wall abnormality.",
-      descId: "Koordinat bertanda positif lebih tinggi menunjukkan LVEF primer lebih rendah, WMSI meningkat, dispersi spasial gerak dinding tinggi, dan abnormalitas dinding posteromedial.",
-      contributors: "lvef_primary_pct (−), wmsi_17seg (+), wmsi_spatial_dispersion_sd (+), wmsi_pm_posteromedial (+)",
+      nameEn: "Factor 1: Systolic Dysfunction & Regional Mechanics",
+      nameId: "Faktor 1: Disfungsi Sistolik & Mekanika Regional",
+      descEn: "Higher positive coordinates reflect lower primary LVEF, elevated WMSI, greater spatial wall-motion dispersion, and posteromedial-supporting wall abnormality.",
+      descId: "Koordinat positif lebih tinggi mencerminkan LVEF primer lebih rendah, WMSI meningkat, dispersi spasial gerak dinding tinggi, serta abnormalitas dinding penyangga posteromedial.",
+      contributors: ["lvef_primary_pct", "wmsi_17seg", "wmsi_spatial_dispersion_sd", "wmsi_pm_posteromedial"],
+      signs: ["−", "+", "+", "+"],
     },
     {
       key: "F2" as const,
-      nameEn: "F2: Left Ventricular Dilation and Hypertrophy",
-      nameId: "F2: Dilatasi dan Hipertrofi Ventrikel Kiri",
-      descEn: "Higher positive signed coordinates indicate larger LV internal end-diastolic diameter (LVIDd) and higher indexed LV mass (LVMI).",
-      descId: "Koordinat bertanda positif lebih tinggi menunjukkan diameter diastolik akhir LV (LVIDd) lebih besar dan massa LV terindeks (LVMI) lebih tinggi.",
-      contributors: "lvidd_mm_clean (+), lvmi_g_m2_clean (+)",
+      nameEn: "Factor 2: LV Cavity Dilation & Hypertrophy",
+      nameId: "Faktor 2: Dilatasi Rongga & Hipertrofi LV",
+      descEn: "Higher positive coordinates reflect larger left ventricular end-diastolic diameter (LVIDd) and higher indexed LV mass (LVMI).",
+      descId: "Koordinat positif lebih tinggi mencerminkan diameter akhir diastol LV (LVIDd) lebih besar dan indeks massa LV (LVMI) lebih tinggi.",
+      contributors: ["lvidd_mm_clean", "lvmi_g_m2_clean"],
+      signs: ["+", "+"],
     },
     {
       key: "F3" as const,
-      nameEn: "F3: Concentric Left Ventricular Remodeling",
-      nameId: "F3: Remodeling Ventrikel Kiri Konsentrik",
-      descEn: "Higher positive signed coordinates indicate elevated relative wall thickness (RWT) relative to chamber cavity dimension.",
-      descId: "Koordinat bertanda positif lebih tinggi menunjukkan peningkatan ketebalan dinding relatif (RWT) terhadap ukuran rongga ventrikel.",
-      contributors: "rwt_clean (+), lvidd_mm_clean (−)",
+      nameEn: "Factor 3: Concentric LV Remodeling",
+      nameId: "Faktor 3: Remodeling Konsentris LV",
+      descEn: "Higher positive coordinates reflect elevated relative wall thickness (RWT) relative to left ventricular internal cavity size.",
+      descId: "Koordinat positif lebih tinggi mencerminkan peningkatan ketebalan dinding relatif (RWT) dibanding ukuran rongga ventrikel kiri.",
+      contributors: ["rwt_clean", "lvidd_mm_clean"],
+      signs: ["+", "−"],
     },
     {
       key: "F4" as const,
-      nameEn: "F4: Valvular Regurgitation and Ventricular Filling Characteristics",
-      nameId: "F4: Regurgitasi Katup dan Karakteristik Pengisian Ventrikel",
-      descEn: "Higher positive signed coordinates indicate left atrial dilation, elevated E/e' and E/A filling ratios, shorter deceleration time, and documented MR/TR severity.",
-      descId: "Koordinat bertanda positif lebih tinggi menunjukkan dilatasi atrium kiri, rasio pengisian E/e' dan E/A tinggi, DT memendek, serta derajat MR/TR terdokumentasi.",
-      contributors: "la_dim_mm_clean (+), mr_severity_ord (+), tr_severity_ord (+), e_e_prime_ratio (+), e_a_ratio (+), dt_ms (−)",
+      nameEn: "Factor 4: Valvular Regurgitation & Filling Burden",
+      nameId: "Faktor 4: Regurgitasi Katup & Beban Pengisian",
+      descEn: "Higher positive coordinates reflect left atrial enlargement, elevated mitral E/e′ and E/A ratios, shorter deceleration time, and documented MR/TR burden.",
+      descId: "Koordinat positif lebih tinggi mencerminkan pembesaran atrium kiri, peningkatan rasio E/e′ dan E/A mitral, waktu deselerasi memendek, serta derajat MR/TR terdokumentasi.",
+      contributors: ["la_dim_mm_clean", "mr_severity_ord", "tr_severity_ord", "e_e_prime_ratio", "e_a_ratio", "dt_ms"],
+      signs: ["+", "+", "+", "+", "+", "−"],
     },
   ];
 
   const heatmapRows = efa.features.map((feat, i) => ({
-    label: feat,
+    label: getClinicalParamLabel(feat, locale, { short: true }),
     f1: efa.loadings_oriented[i][0],
     f2: efa.loadings_oriented[i][1],
     f3: efa.loadings_oriented[i][2],
@@ -450,28 +497,34 @@ export function Module06Phenomapping() {
   return (
     <article>
       <SectionHeader
-        code={t("MODULE 06 · COMPONENT 3 — CONTINUOUS PHENOMAPPING", "MODUL 06 · KOMPONEN 3 — FENOMAPPING KONTINU")}
-        title={t("Continuous Multidimensional Phenomapping (Locked VARS14 Oriented EFA-4)", "Fenomapping Multidimensional Kontinu (EFA-4 Terorientasi VARS14 Terkunci)")}
+        code={t("MODULE 06 · COMPONENT III — CONTINUOUS PHENOMAPPING", "MODUL 06 · KOMPONEN III — FENOMAPPING KONTINU")}
+        title={t("Continuous Four-Dimension Echocardiographic Phenomapping", "Fenomapping Ekokardiografi Kontinu Empat Dimensi")}
         subtitle={t(
-          "Computes four continuous signed posterior factor coordinates using the exact locked posterior transformation Z = (Xs − μ_FA) W_oriented across complete 14-indicator cases (zero silent imputation, zero discrete clustering).",
-          "Menghitung empat koordinat faktor posterior bertanda kontinu menggunakan transformasi posterior terkunci eksak Z = (Xs − μ_FA) W_oriented pada kasus lengkap 14 indikator (nol imputasi senyap, nol klasterisasi diskrit).",
+          "Computes four continuous signed latent factor coordinates using oriented Varimax exploratory factor analysis across all 14 complete-case clinical parameters without silent imputation or discrete cluster assignment.",
+          "Menghitung empat koordinat faktor laten kontinu bertanda menggunakan analisis faktor eksploratori Varimax terorientasi pada seluruh 14 parameter klinis kasus lengkap tanpa imputasi senyap maupun pelabelan klaster diskrit.",
         )}
       />
 
       <div style={{ marginBottom: 14, display: "flex", gap: 8, flexWrap: "wrap" }}>
         <StatusBadge
           status={s3.eligible ? "verified" : "caution"}
-          text={s3.eligible ? t("COMPLETE CASE (14/14 INDICATORS)", "KASUS LENGKAP (14/14 INDIKATOR)") : t(`INELIGIBLE (${14 - s3.missingRequiredFeatures.length}/14 PRESENT)`, `TIDAK LAYAK (${14 - s3.missingRequiredFeatures.length}/14 TERSEDIA)`)}
+          text={
+            s3.eligible
+              ? t("COMPLETE CASE (14/14 PARAMETERS)", "KASUS LENGKAP (14/14 PARAMETER)")
+              : t(`INCOMPLETE (${14 - s3.missingRequiredFeatures.length}/14 PRESENT)`, `BELUM LENGKAP (${14 - s3.missingRequiredFeatures.length}/14 TERISI)`)
+          }
         />
-        <StatusBadge status="info" text={t("Exact Posterior Transformation (Not Loading Sum)", "Transformasi Posterior Eksak (Bukan Jumlah Muatan)")} />
-        <StatusBadge status="info" text={t("Continuous Signed Coordinates Only (No Clusters / %)", "Hanya Koordinat Bertanda Kontinu (Tanpa Klaster / %)")} />
+        <StatusBadge status="info" text={t("Posterior Mean Transformation", "Transformasi Rata-Rata Posterior")} />
+        <StatusBadge status="info" text={t("Continuous Coordinates Only (No Clusters)", "Hanya Koordinat Kontinu (Tanpa Klaster)")} />
       </div>
 
       {!s3.eligible ? (
         <ResearchUseCallout
           variant="amber"
-          title={t("Strict Complete-Case Requirement Enforced (Zero Silent Imputation)", "Persyaratan Kasus Lengkap Ketat Ditegakkan (Nol Imputasi Senyap)")}
-          text={s3.ineligibilityReasons.join(" • ")}
+          title={t("Strict Complete-Case Requirement Active (Zero Silent Imputation)", "Syarat Kasus Lengkap Ketat Aktif (Nol Imputasi Senyap)")}
+          text={`${t("Missing required parameters:", "Parameter wajib yang belum terisi:")} ${s3.missingRequiredFeatures
+            .map((f) => getClinicalParamLabel(f, locale, { short: true }))
+            .join(", ")}.`}
         />
       ) : (
         s3.scores && (
@@ -482,9 +535,9 @@ export function Module06Phenomapping() {
                 return (
                   <MetricTile
                     key={fm.key}
-                    label={locale === "id" ? fm.nameId : fm.nameEn}
-                    value={`${v >= 0 ? "+" : ""}${v.toFixed(4)}`}
-                    sublabel={t("Continuous signed posterior z-score", "Skor-z posterior bertanda kontinu")}
+                    label={isId ? fm.nameId : fm.nameEn}
+                    value={formatLocaleNumber(v, locale, 4, true)}
+                    sublabel={t("Continuous signed posterior z-coordinate", "Koordinat z posterior bertanda kontinu")}
                     accent={v >= 0 ? "teal" : "navy"}
                   />
                 );
@@ -496,11 +549,16 @@ export function Module06Phenomapping() {
               <h2>{t("Zero-Centered Continuous Factor Coordinate Profile", "Profil Koordinat Faktor Kontinu Berpusat Nol")}</h2>
               <p className="fn-small-muted">
                 {t(
-                  "Centered at 0.0 (development cohort mean). Positive and negative coordinates denote continuous structural/functional positioning without arbitrary low/moderate/high severity cutoffs or discrete phenotypes.",
-                  "Berpusat di 0,0 (rerata kohort pengembangan). Koordinat positif dan negatif menunjukkan posisi struktural/fungsional kontinu tanpa batas kategori rendah/sedang/tinggi maupun fenotipe diskrit.",
+                  "Centered at 0.0 (development cohort reference mean). Factor coordinates represent continuous structural and physiological positioning, not discrete patient phenotypes or diagnostic cutoffs.",
+                  "Berpusat pada 0,0 (rerata referensi kohort pengembangan). Koordinat faktor merepresentasikan posisi struktural dan fisiologis kontinu, bukan fenotipe pasien diskrit ataupun ambang diagnosis.",
                 )}
               </p>
-              <svg viewBox="0 0 760 190" style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-label="Zero-centered four-factor continuous profile">
+              <svg
+                viewBox="0 0 760 190"
+                style={{ width: "100%", height: "auto", display: "block" }}
+                role="img"
+                aria-label={t("Zero-centered four-factor continuous profile", "Profil kontinu empat faktor berpusat nol")}
+              >
                 <line x1="480" y1="14" x2="480" y2="162" stroke="#0F2537" strokeWidth="1.5" />
                 <line x1="280" y1="162" x2="680" y2="162" stroke="#CBD5E1" strokeWidth="1" />
                 {[-3, -2, -1, 0, 1, 2, 3].map((tk) => {
@@ -522,12 +580,12 @@ export function Module06Phenomapping() {
                   const by = 24 + idx * 34;
                   return (
                     <g key={fm.key}>
-                      <text x="8" y={by + 14} fontSize="11.5" fontWeight="600" fill="#0F2537">
-                        {locale === "id" ? fm.nameId : fm.nameEn}
+                      <text x="8" y={by + 14} fontSize="11.2" fontWeight="600" fill="#0F2537">
+                        {isId ? fm.nameId : fm.nameEn}
                       </text>
                       <rect x={bx} y={by} width={Math.max(2, barW)} height="20" rx="3" fill={clamped >= 0 ? "#0E6B74" : "#234B6E"} />
                       <text x="690" y={by + 14} fontSize="11" fontWeight="700" fontFamily="monospace" fill="#0F2537">
-                        {val >= 0 ? "+" : ""}{val.toFixed(3)}
+                        {formatLocaleNumber(val, locale, 3, true)}
                       </text>
                     </g>
                   );
@@ -538,19 +596,23 @@ export function Module06Phenomapping() {
                 <table className="fn-table">
                   <thead>
                     <tr>
-                      <th>{t("Factor Dimension", "Dimensi Faktor")}</th>
-                      <th>{t("Signed Score", "Skor Bertanda")}</th>
-                      <th>{t("Contributing Observed Variables", "Variabel Teramati Berkontribusi")}</th>
-                      <th>{t("Factor-Specific Interpretation", "Interpretasi Spesifik Faktor")}</th>
+                      <th>{t("Latent Dimension", "Dimensi Laten")}</th>
+                      <th className="fn-num">{t("Signed Score", "Skor Bertanda")}</th>
+                      <th>{t("Primary Loading Clinical Parameters", "Parameter Klinis Bermuatan Utama")}</th>
+                      <th>{t("Physiological Interpretation", "Interpretasi Fisiologis")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {factorsMeta.map((fm) => (
                       <tr key={fm.key}>
-                        <td><strong>{locale === "id" ? fm.nameId : fm.nameEn}</strong></td>
-                        <td><code>{s3.scores![fm.key] >= 0 ? "+" : ""}{s3.scores![fm.key].toFixed(4)}</code></td>
-                        <td><code>{fm.contributors}</code></td>
-                        <td>{locale === "id" ? fm.descId : fm.descEn}</td>
+                        <td><strong>{isId ? fm.nameId : fm.nameEn}</strong></td>
+                        <td className="fn-num"><code>{formatLocaleNumber(s3.scores![fm.key], locale, 4, true)}</code></td>
+                        <td style={{ fontSize: 12.2 }}>
+                          {fm.contributors
+                            .map((c, idx) => `${getClinicalParamLabel(c, locale, { short: true })} (${fm.signs[idx]})`)
+                            .join(", ")}
+                        </td>
+                        <td style={{ fontSize: 12.5 }}>{isId ? fm.descId : fm.descEn}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -563,14 +625,14 @@ export function Module06Phenomapping() {
 
       {/* Factor Loading Matrix & Stability Evidence */}
       <section className="fn-panel" style={{ marginTop: 18 }}>
-        <h2>{t("Locked VARS14 Oriented Varimax-4 Factor Loading Matrix & Stability Evidence", "Matriks Muatan Faktor Varimax-4 Terorientasi VARS14 Terkunci & Bukti Stabilitas")}</h2>
+        <h2>{t("Oriented Varimax Four-Factor Loading Matrix and Stability Evidence", "Matriks Muatan Faktor Varimax Empat Dimensi dan Bukti Stabilitas")}</h2>
         <p className="fn-small-muted">
           {t(
-            "Orientation perm = [1, 0, 2, 3], sign = [+1, +1, +1, +1]. Horn parallel retention: λ₁..₄ = 5.429, 1.389, 1.267, 1.162 (> p95 1.059); λ₅ = 0.904 (< 1.045). Stability: bootstrap min φ = 0.9771 (mean 0.9981), internal split min φ = 0.9837, temporal min φ = 0.9872. Discrete clustering unsupported (Gaussian-null Hopkins 0.6013, silhouette 0.3717, ARI 0.5893).",
-            "Orientasi perm = [1, 0, 2, 3], sign = [+1, +1, +1, +1]. Retensi paralel Horn: λ₁..₄ = 5,429; 1,389; 1,267; 1,162 (> p95 1,059); λ₅ = 0,904 (< 1,045). Stabilitas: bootstrap min φ = 0,9771 (rerata 0,9981), belah internal min φ = 0,9837, temporal min φ = 0,9872. Klaster diskrit tidak terdukung (Hopkins 0,6013, silhouette 0,3717, ARI 0,5893).",
+            "Horn Parallel Analysis retained four dimensions (eigenvalues 5.429, 1.389, 1.267, 1.162 exceeding the 95th percentile random threshold 1.059; fifth eigenvalue 0.904 < 1.045). Factor loadings reproduced with high congruence across bootstrap resamples (min φ = 0.9771), internal splits (min φ = 0.9837), and the 2025–2026 temporal cohort (min φ = 0.9872), whereas discrete clustering remained weak (Gaussian-null Hopkins 0.6013; silhouette 0.3717). Notice that deceleration time (h² = 0.099) and TAPSE (h² = 0.156) retain substantial unique clinical variance outside these four shared axes.",
+            "Analisis Paralel Horn mempertahankan empat dimensi (nilai eigen 5,429; 1,389; 1,267; 1,162 melampaui ambang persentil ke-95 acak 1,059; nilai eigen kelima 0,904 < 1,045). Muatan faktor terulang dengan kongruensi sangat tinggi pada bootstrap (φ minimum 0,9771), pemisahan internal (φ minimum 0,9837), dan kohort temporal 2025–2026 (φ minimum 0,9872), sedangkan klasterisasi diskrit tetap lemah (Hopkins 0,6013; siluet 0,3717). Waktu deselerasi E (h² = 0,099) dan TAPSE (h² = 0,156) mempertahankan varians klinis unik yang besar di luar keempat sumbu bersama ini.",
           )}
         </p>
-        <FactorLoadingHeatmap rows={heatmapRows} />
+        <FactorLoadingHeatmap rows={heatmapRows} locale={locale} />
       </section>
     </article>
   );

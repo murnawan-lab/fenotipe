@@ -2,6 +2,16 @@
 
 All notable changes to the FENOTIPE Research monorepository are documented in this file.
 
+## [0.4.0-academic-refinement] — 2026-12-30 (Comprehensive Academic Content, Scientific Communication, Language & Visualization Refinement)
+
+### Refined (Academic Presentation, Bilingual Parity & Visualizations)
+- **Doctoral-Level Academic Dissemination:** Transformed the FENOTIPE Research Platform, Unified Landing Page, and Research Workstation from software/audit-centric documentation into an academic medical-science dissemination portal tailored for clinicians, cardiovascular researchers, doctoral supervisors, and examiners. Isolated technical provenance (baseline identifiers, artifact SHA-256 digests, audit counts, and numerical parity logs) into dedicated collapsible technical provenance blocks.
+- **Complete Bilingual Parity (English & Formal Academic Bahasa Indonesia):** Created `@fenotipe/data-schema` `CLINICAL_PARAMETER_DICTIONARY` covering all 30 primary echocardiographic parameters with clinical names, units, domains, definitions, and localized formatters (`formatLocaleNumber`, `formatLocaleInt`, `formatAggregateCell`, `formatCohortCharacteristic`, `formatSubgroupLabel`, `formatScenarioLabel`, `formatTargetLabel`, `formatProvenanceLabel`, `formatValidationFlag`). Eliminated raw programming variable codes as primary UI/table/chart/report labels and enforced formal academic EYD V Indonesian throughout.
+- **Scientific Evidence Corrections & Completeness:** Reconciled Component I IPW sensitivity values (`6.10 -> 4.60`, `5.46 -> 4.53`, `4.67 -> 3.83`) and longitudinal method-switching shifts (`-2.30 -> -0.37` across `853/868` complete pairs) directly against locked V3 aggregate files; explicitly disclosed `Biplane >= 50%` discordance increase (`11.39% -> 28.11%`); corrected Module 02 LVMI guidance (hospital-recorded LVMI after physiological QC rather than Mosteller BSA); unified Component III factor loadings directly from locked full-precision matrices.
+- **13 Responsive Bilingual SVG Diagrams & Verified V3 Figures:** Built all 13 doctoral conceptual, methodological, population-flow, anatomical, and translational SVG diagrams plus 4 additional locked-data SVG charts, generated verified bilingual Bland–Altman and calibration scatter PNGs directly from locked V3 data/estimators, and upgraded `FigureFrame` with accessible Lightbox zoom, pre-explanations, abbreviations, and limitations.
+- **Research References & Component Alignment:** Renamed Research Library to Research References (`95 references`) with thematic domain filtering and zero internal verification-tier badges; expanded Synthesis with a 12-dimension Research Component Alignment Matrix and grounded `Improvement`-category dissertation novelty analysis.
+- **Bilingual Workstation & A4 PDF Reports:** Refined Workstation Modules `M01`–`M11` with clinical parameter names, tooltips, and clinician-readable interpretations, and upgraded `generateResearchReportPdf()` to render complete English or Bahasa Indonesia A4 vector PDFs while preserving locked mathematical parity (`<= 2.13e-14`), CSV/JSON contracts, and compile-time public/local separation.
+
 ## [0.3.1-release-candidate] — 2026-12-27 (Final Targeted ICR Workstation Corrections)
 
 ### Fixed (ICR-WS-01 through ICR-WS-04 — Local/Restricted Workstation Only)

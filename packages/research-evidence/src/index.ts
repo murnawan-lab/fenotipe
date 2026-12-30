@@ -17,11 +17,16 @@ export const RESEARCH_IDENTITY = {
     "Development of a Machine Learning-Assisted Multidimensional Approach for Characterizing Cardiac Structure and Function Using Echocardiographic Data",
   promovendus: "dr. Sri Murdiati, Sp.JP(K), FIHA, FAsCC",
   departmentEn: "Department of Cardiology and Vascular Medicine, Faculty of Medicine, Universitas Syiah Kuala",
-  departmentId: "Program Studi Doktor Ilmu Kedokteran / Departemen Kardiologi dan Kedokteran Vaskular, Fakultas Kedokteran, Universitas Syiah Kuala",
+  departmentId: "Departemen Kardiologi dan Kedokteran Vaskular, Fakultas Kedokteran, Universitas Syiah Kuala",
+  programEn: "Doctoral Program in Medical Sciences, Faculty of Medicine, Universitas Syiah Kuala",
+  programId: "Program Studi Doktor Ilmu Kedokteran, Fakultas Kedokteran, Universitas Syiah Kuala",
+  academicTagEn: "Doctoral Dissertation Portal",
+  academicTagId: "Portal Penelitian Doktoral",
   location: "Banda Aceh, Indonesia",
   observationPeriod: "16 August 2019 – 9 September 2026",
   observationPeriodId: "16 Agustus 2019 – 9 September 2026",
   ethicsDeclaration: "Ethical Clearance No. 140/ETIK-RSUDZA/2026 (Protocol No. 26-06-153; valid 12 June 2026 – 12 June 2027; WHO 2011 & CIOMS 2016; PI-declared)",
+  ethicsDeclarationId: "Kelaikan Etik No. 140/ETIK-RSUDZA/2026 (Protokol No. 26-06-153; berlaku 12 Juni 2026 – 12 Juni 2027; standar WHO 2011 dan CIOMS 2016)",
   noveltyClassification: "Improvement (Methodological & Clinical Characterization Refinement)",
 } as const;
 

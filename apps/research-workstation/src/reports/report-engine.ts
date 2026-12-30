@@ -1,7 +1,12 @@
 import {
   EchocardiographicInput,
   IntegratedResearchAssessment,
+  Locale,
   SEGMENT_DEFINITIONS_17,
+  formatLocaleNumber,
+  formatProvenanceLabel,
+  formatValidationFlag,
+  getClinicalParamLabel,
 } from "@fenotipe/data-schema";
 import { MODEL_MANIFEST, RESEARCH_USE_STATEMENT } from "@fenotipe/scientific-engine";
 import { RESEARCH_IDENTITY } from "@fenotipe/research-evidence";
@@ -12,21 +17,25 @@ export interface ReportGenerationContext {
   examOrCaseId: string;
   caseLabel?: string;
   operatingMode: WorkstationOperatingMode;
-  locale: "en" | "id";
+  locale: Locale;
   generatedUtc: string;
   observedBiplaneComparatorPct?: number | null;
   input: EchocardiographicInput;
   assessment: IntegratedResearchAssessment;
 }
 
-function fmtNum(v: number | null | undefined, digits = 2, suffix = ""): string {
-  if (v === null || v === undefined || !Number.isFinite(v)) return "Missing / N/A";
-  return `${v.toFixed(digits)}${suffix}`;
+function fmtNum(v: number | null | undefined, locale: Locale, digits = 2, suffix = ""): string {
+  if (v === null || v === undefined || !Number.isFinite(v)) {
+    return locale === "id" ? "Tidak tersedia" : "Missing / N/A";
+  }
+  return `${formatLocaleNumber(v, locale, digits)}${suffix}`;
 }
 
-function fmtPctProb(p: number | null | undefined): string {
-  if (p === null || p === undefined || !Number.isFinite(p)) return "Ineligible / N/A";
-  return `${(p * 100).toFixed(2)}% (p = ${p.toFixed(4)})`;
+function fmtPctProb(p: number | null | undefined, locale: Locale): string {
+  if (p === null || p === undefined || !Number.isFinite(p)) {
+    return locale === "id" ? "Tidak layak" : "Ineligible / N/A";
+  }
+  return `${formatLocaleNumber(p * 100, locale, 2)}% (p = ${formatLocaleNumber(p, locale, 4)})`;
 }
 
 function toPdfAscii(text: string): string {
@@ -104,25 +113,23 @@ class SimpleA4PdfBuilder {
   pages: string[][] = [];
   y = 841.89 - 52;
   private modeLabel: string;
+  private locale: Locale;
 
-  constructor(modeLabel: string) {
+  constructor(modeLabel: string, locale: Locale) {
     this.modeLabel = modeLabel;
+    this.locale = locale;
     this.newPage();
   }
 
   newPage() {
     this.pages.push([]);
     this.y = this.height - 54;
-    // Running top institutional header bar on pages 2+
     if (this.pages.length > 1) {
-      this.drawText(
-        `FENOTIPE RESEARCH WORKSTATION | ${this.modeLabel} | NOT A CLINICAL ECHOCARDIOGRAPHY REPORT`,
-        this.margin,
-        this.height - 26,
-        7.4,
-        "F2",
-        C_MUTED,
-      );
+      const header =
+        this.locale === "id"
+          ? `FENOTIPE RESEARCH WORKSTATION | ${this.modeLabel} | BUKAN LAPORAN EKOKARDIOGRAFI KLINIS`
+          : `FENOTIPE RESEARCH WORKSTATION | ${this.modeLabel} | NOT A CLINICAL ECHOCARDIOGRAPHY REPORT`;
+      this.drawText(header, this.margin, this.height - 26, 7.4, "F2", C_MUTED);
       this.drawLine(this.margin, this.height - 32, this.width - this.margin, this.height - 32, C_BORDER, 0.7);
       this.y = this.height - 48;
     }
@@ -338,31 +345,39 @@ class SimpleA4PdfBuilder {
     }
   }
 
-  /** Draws a true vector zero-centered 4-factor horizontal score chart. */
+  /** Draws a true vector zero-centered 4-factor horizontal score chart (bilingual). */
   drawVectorFactorChart(scores: { F1: number; F2: number; F3: number; F4: number }) {
+    const isId = this.locale === "id";
     const chartH = 92;
     this.ensureSpace(chartH + 14);
     const yTop = this.y;
     const yBot = yTop - chartH;
     this.drawRect(this.margin, yBot, this.contentWidth, chartH, C_ROW_ALT, C_BORDER, 0.6);
 
-    const labelW = 195;
+    const labelW = 205;
     const axisLeft = this.margin + labelW;
     const axisRight = this.width - this.margin - 55;
     const zeroX = (axisLeft + axisRight) / 2;
     const halfSpan = (axisRight - axisLeft) / 2;
 
     this.drawLine(zeroX, yBot + 14, zeroX, yTop - 8, C_NAVY, 0.9);
-    this.drawCenteredText("-3.0", axisLeft, yBot + 4, 6.6, "F4", C_MUTED);
-    this.drawCenteredText("0.0 (Cohort Mean)", zeroX, yBot + 4, 6.6, "F2", C_NAVY);
-    this.drawCenteredText("+3.0", axisRight, yBot + 4, 6.6, "F4", C_MUTED);
+    this.drawCenteredText(isId ? "-3,0" : "-3.0", axisLeft, yBot + 4, 6.6, "F4", C_MUTED);
+    this.drawCenteredText(isId ? "0,0 (Rerata Kohort)" : "0.0 (Cohort Mean)", zeroX, yBot + 4, 6.6, "F2", C_NAVY);
+    this.drawCenteredText(isId ? "+3,0" : "+3.0", axisRight, yBot + 4, 6.6, "F4", C_MUTED);
 
-    const items: Array<{ label: string; val: number }> = [
-      { label: "F1: Systolic Dysfunction & RWMA", val: scores.F1 },
-      { label: "F2: LV Dilation & Hypertrophy", val: scores.F2 },
-      { label: "F3: Concentric LV Remodeling", val: scores.F3 },
-      { label: "F4: Valvular Regurg & Filling", val: scores.F4 },
-    ];
+    const items: Array<{ label: string; val: number }> = isId
+      ? [
+          { label: "F1: Disfungsi Sistolik & RWMA", val: scores.F1 },
+          { label: "F2: Dilatasi & Hipertrofi LV", val: scores.F2 },
+          { label: "F3: Remodeling Konsentris LV", val: scores.F3 },
+          { label: "F4: Regurgitasi Katup & Pengisian", val: scores.F4 },
+        ]
+      : [
+          { label: "F1: Systolic Dysfunction & RWMA", val: scores.F1 },
+          { label: "F2: LV Dilation & Hypertrophy", val: scores.F2 },
+          { label: "F3: Concentric LV Remodeling", val: scores.F3 },
+          { label: "F4: Valvular Regurg & Filling", val: scores.F4 },
+        ];
 
     items.forEach((it, idx) => {
       const rowY = yTop - 22 - idx * 17;
@@ -370,10 +385,10 @@ class SimpleA4PdfBuilder {
       const clamped = Math.max(-3.0, Math.min(3.0, it.val));
       const barW = (Math.abs(clamped) / 3.0) * halfSpan;
       const barX = clamped >= 0 ? zeroX : zeroX - barW;
-      const col = clamped >= 0 ? C_TEAL : [35 / 255, 75 / 255, 110 / 255] as Rgb;
+      const col = clamped >= 0 ? C_TEAL : ([35 / 255, 75 / 255, 110 / 255] as Rgb);
       this.drawRect(barX, rowY, Math.max(1.2, barW), 10, col);
       this.drawText(
-        `${it.val >= 0 ? "+" : ""}${it.val.toFixed(3)}`,
+        formatLocaleNumber(it.val, this.locale, 3, true),
         axisRight + 8,
         rowY + 2,
         7.6,
@@ -387,25 +402,25 @@ class SimpleA4PdfBuilder {
 
   buildBytes(): Uint8Array {
     const totalPages = this.pages.length;
-    // Stamp running footer with page numbers on every page
+    const isId = this.locale === "id";
     for (let i = 0; i < totalPages; i++) {
       const cmds = this.pages[i];
       cmds.push(
         `q ${rgbStr(C_BORDER)} RG 0.60 w ${this.margin.toFixed(2)} 38.00 m ${(this.width - this.margin).toFixed(2)} 38.00 l S Q`,
       );
-      const footerLeft = `Baseline: ${RESEARCH_IDENTITY.baselineVersion} | Release: ${RELEASE_VERSION} | Research & Educational Use Only`;
+      const footerLeft = isId
+        ? `Baseline: ${RESEARCH_IDENTITY.baselineVersion} | Rilis: ${RELEASE_VERSION} | Khusus Penelitian & Pendidikan`
+        : `Baseline: ${RESEARCH_IDENTITY.baselineVersion} | Release: ${RELEASE_VERSION} | Research & Educational Use Only`;
       cmds.push(
         `q BT ${rgbStr(C_MUTED)} rg /F1 7.2 Tf ${this.margin.toFixed(2)} 25.00 Td (${pdfEscape(footerLeft)}) Tj ET Q`,
       );
-      const pgLabel = `Page ${i + 1} of ${totalPages}`;
+      const pgLabel = isId ? `Halaman ${i + 1} dari ${totalPages}` : `Page ${i + 1} of ${totalPages}`;
       cmds.push(
-        `q BT ${rgbStr(C_NAVY)} rg /F2 7.5 Tf ${(this.width - this.margin - 48).toFixed(2)} 25.00 Td (${pdfEscape(pgLabel)}) Tj ET Q`,
+        `q BT ${rgbStr(C_NAVY)} rg /F2 7.5 Tf ${(this.width - this.margin - 64).toFixed(2)} 25.00 Td (${pdfEscape(pgLabel)}) Tj ET Q`,
       );
     }
 
-    // Assemble valid PDF 1.4 binary with exact byte-offset xref table
     const objects: string[] = [];
-    // 1: Catalog, 2: Pages, 3..6: Standard Type1 Fonts (F1=Helvetica, F2=Helvetica-Bold, F3=Helvetica-Oblique, F4=Courier)
     const pageObjStart = 7;
     const pageIds: number[] = [];
     for (let i = 0; i < totalPages; i++) {
@@ -452,31 +467,47 @@ class SimpleA4PdfBuilder {
 }
 
 /**
- * Generates a complete, locally rendered, multi-page A4 Research Report PDF (zero external APIs).
+ * Generates a complete, locally rendered, bilingual (EN/ID) multi-page A4 Research Report PDF.
  */
 export function generateResearchReportPdf(ctx: ReportGenerationContext): Uint8Array {
+  const loc = ctx.locale;
+  const isId = loc === "id";
+  const tx = (en: string, id: string) => (isId ? id : en);
+
   const modeText =
     ctx.operatingMode === "public_synthetic"
-      ? "PUBLIC SYNTHETIC RESEARCH MODE"
-      : "LOCAL / RESTRICTED RESEARCH MODE";
-  const pdf = new SimpleA4PdfBuilder(modeText);
+      ? tx("PUBLIC SYNTHETIC RESEARCH MODE", "MODE DEMONSTRASI SINTETIS PUBLIK")
+      : tx("LOCAL / RESTRICTED RESEARCH MODE", "MODE PENELITIAN LOKAL / TERBATAS");
+  const pdf = new SimpleA4PdfBuilder(modeText, loc);
 
   // Page 1 Masthead Banner
-  const bannerH = 100;
+  const bannerH = 102;
   const bannerBot = pdf.height - 28 - bannerH;
   pdf.drawRect(pdf.margin, bannerBot, pdf.contentWidth, bannerH, C_NAVY, C_NAVY, 0.5);
   pdf.drawRect(pdf.margin, bannerBot, 5, bannerH, C_TEAL, C_TEAL, 0.5);
-  pdf.drawText("FENOTIPE RESEARCH WORKSTATION — COMPUTATIONAL RESEARCH SUMMARY REPORT", pdf.margin + 14, bannerBot + bannerH - 16, 8.0, "F2", [143 / 255, 211 / 255, 216 / 255]);
-  const titleLines = wrapText(RESEARCH_IDENTITY.titleEn, 82);
+  pdf.drawText(
+    tx(
+      "FENOTIPE RESEARCH WORKSTATION - COMPUTATIONAL RESEARCH SUMMARY REPORT",
+      "FENOTIPE RESEARCH WORKSTATION - LAPORAN RINGKASAN PENELITIAN KOMPUTASIONAL",
+    ),
+    pdf.margin + 14,
+    bannerBot + bannerH - 16,
+    7.9,
+    "F2",
+    [143 / 255, 211 / 255, 216 / 255],
+  );
+  const primaryTitle = isId ? RESEARCH_IDENTITY.titleId : RESEARCH_IDENTITY.titleEn;
+  const secondaryTitle = isId ? RESEARCH_IDENTITY.titleEn : RESEARCH_IDENTITY.titleId;
+  const titleLines = wrapText(primaryTitle, 82);
   let ty = bannerBot + bannerH - 30;
   for (const tl of titleLines) {
-    pdf.drawText(tl, pdf.margin + 14, ty, 10.2, "F2", C_WHITE);
-    ty -= 12.5;
+    pdf.drawText(tl, pdf.margin + 14, ty, 10.0, "F2", C_WHITE);
+    ty -= 12.2;
   }
-  const idLines = wrapText(RESEARCH_IDENTITY.titleId, 96);
-  for (const il of idLines) {
-    pdf.drawText(il, pdf.margin + 14, ty, 7.5, "F3", [200 / 255, 217 / 255, 232 / 255]);
-    ty -= 9.5;
+  const secLines = wrapText(secondaryTitle, 96);
+  for (const sl of secLines) {
+    pdf.drawText(sl, pdf.margin + 14, ty, 7.4, "F3", [200 / 255, 217 / 255, 232 / 255]);
+    ty -= 9.3;
   }
   pdf.drawText(
     `Promovendus: ${RESEARCH_IDENTITY.promovendus}`,
@@ -487,7 +518,7 @@ export function generateResearchReportPdf(ctx: ReportGenerationContext): Uint8Ar
     [226 / 255, 236 / 255, 244 / 255],
   );
   pdf.drawText(
-    `${RESEARCH_IDENTITY.departmentEn}, ${RESEARCH_IDENTITY.location}`,
+    `${isId ? RESEARCH_IDENTITY.departmentId : RESEARCH_IDENTITY.departmentEn}, ${RESEARCH_IDENTITY.location}`,
     pdf.margin + 14,
     bannerBot + 7,
     7.3,
@@ -498,73 +529,158 @@ export function generateResearchReportPdf(ctx: ReportGenerationContext): Uint8Ar
 
   // Mandatory Non-Clinical Research Notice
   pdf.addCalloutBox(
-    "MANDATORY NOTICE: RESEARCH & EDUCATIONAL REPORT — NOT A CLINICAL ECHOCARDIOGRAPHY REPORT",
-    `${RESEARCH_USE_STATEMENT} No direct patient identifiers (names, medical record numbers, addresses, exact DOB) are stored or exported in this research summary.`,
+    tx(
+      "MANDATORY NOTICE: RESEARCH & EDUCATIONAL REPORT - NOT A CLINICAL ECHOCARDIOGRAPHY REPORT",
+      "PERINGATAN WAJIB: LAPORAN PENELITIAN & PENDIDIKAN - BUKAN LAPORAN EKOKARDIOGRAFI KLINIS",
+    ),
+    tx(
+      `${RESEARCH_USE_STATEMENT} No direct patient identifiers (names, medical record numbers, addresses, exact dates of birth) are stored or exported in this research summary.`,
+      "Hanya untuk keperluan penelitian akademik dan pendidikan. Tidak tervalidasi untuk diagnosis klinis, keputusan terapi, atau pengganti pemeriksaan ekokardiografi standar. Tidak ada pengenal langsung pasien (nama, nomor rekam medis, alamat, tanggal lahir eksak) yang disimpan atau diekspor.",
+    ),
   );
 
   // Section 1: Case & Provenance Metadata
-  pdf.addSectionTitle("1. Examination / Synthetic Case Provenance & Operating Mode");
+  pdf.addSectionTitle(
+    tx(
+      "1. Examination / Synthetic Case Metadata & Operating Mode",
+      "1. Metadata Kasus Sintetis / Pemeriksaan dan Mode Operasi",
+    ),
+  );
   pdf.addTable(
-    ["Metadata Field", "Value", "Metadata Field", "Value"],
+    [tx("Metadata Field", "Bidang Metadata"), tx("Value", "Nilai"), tx("Metadata Field", "Bidang Metadata"), tx("Value", "Nilai")],
     [
-      ["Pseudonymous / Case ID", ctx.examOrCaseId, "Operating Mode", modeText],
-      ["Case Label", ctx.caseLabel ?? "Custom Research Input", "Generated (UTC)", ctx.generatedUtc],
-      ["Locked Scientific Baseline", ctx.assessment.baselineVersion, "Software Release", RELEASE_VERSION],
-      ["Wall-Motion Provenance", ctx.assessment.wallMotion.provenance, "Direct Identifiers", "None Permitted (Zero PII)"],
+      [
+        ctx.operatingMode === "public_synthetic" ? tx("Synthetic Case ID", "Kode Kasus Sintetis") : tx("Pseudonymous ID", "Kode Pseudonim"),
+        ctx.examOrCaseId,
+        tx("Operating Mode", "Mode Operasi"),
+        modeText,
+      ],
+      [
+        tx("Case Description", "Label Kasus"),
+        ctx.caseLabel ?? tx("Custom Research Input", "Masukan Penelitian Kustom"),
+        tx("Generated (UTC)", "Waktu Pembuatan (UTC)"),
+        ctx.generatedUtc,
+      ],
+      [
+        tx("Scientific Baseline", "Baseline Ilmiah"),
+        ctx.assessment.baselineVersion,
+        tx("Software Release", "Versi Perangkat Lunak"),
+        RELEASE_VERSION,
+      ],
+      [
+        tx("Wall-Motion Source", "Sumber Gerak Dinding"),
+        formatProvenanceLabel(ctx.assessment.wallMotion.provenance, loc),
+        tx("Direct Identifiers", "Identitas Pasien"),
+        tx("None Permitted (Zero PII)", "Tidak Diizinkan (Nol PII)"),
+      ],
     ],
     [118, 140, 112, 145.28],
   );
 
   // Section 2: Structured Echocardiographic Input Summary
-  pdf.addSectionTitle("2. Structured Echocardiographic Input Summary (No Direct Identifiers)");
+  pdf.addSectionTitle(
+    tx(
+      "2. Structured Echocardiographic Input Summary (No Direct Identifiers)",
+      "2. Ringkasan Masukan Parameter Ekokardiografi (Tanpa Identitas Pasien)",
+    ),
+  );
   const inp = ctx.input;
   const rhdStr =
     inp.has_rhd_or_primary_valve_dx === true
-      ? "Documented Present (Excluded from C2)"
+      ? tx("Documented Present (Excluded from C2)", "Ada (Dikecualikan dari Komponen II)")
       : inp.has_rhd_or_primary_valve_dx === false
-        ? "Documented Absent"
-        : "Unknown / Unconfirmed";
+        ? tx("Documented Absent", "Tidak Ada")
+        : tx("Unconfirmed", "Belum Dikonfirmasi");
+  const sexStr =
+    inp.sex_M === 1 ? tx("Male", "Laki-laki") : inp.sex_M === 0 ? tx("Female", "Perempuan") : tx("Missing", "Tidak diketahui");
+  const afStr =
+    inp.dx_arrhythmia_af === 1 ? tx("Present", "Ada") : inp.dx_arrhythmia_af === 0 ? tx("Absent", "Tidak ada") : tx("Missing", "Tidak diketahui");
+
   pdf.addTable(
-    ["Parameter", "Value (Units)", "Parameter", "Value (Units)"],
+    [tx("Clinical Parameter", "Parameter Klinis"), tx("Value (Units)", "Nilai (Satuan)"), tx("Clinical Parameter", "Parameter Klinis"), tx("Value (Units)", "Nilai (Satuan)")],
     [
-      ["Age / Sex", `${fmtNum(inp.age_years, 0, " yr")} / ${inp.sex_M === 1 ? "Male (1)" : inp.sex_M === 0 ? "Female (0)" : "Missing"}`, "LVEF Teichholz / Primary", `${fmtNum(inp.lvef_teich_pct, 1, "%")} / ${fmtNum(inp.lvef_primary_pct, 1, "%")}`],
-      ["LVIDd / LVIDs", `${fmtNum(inp.lvidd_mm, 1, " mm")} / ${fmtNum(inp.lvids_mm, 1, " mm")}`, "IVSd / LVPWd", `${fmtNum(inp.ivsd_mm, 1, " mm")} / ${fmtNum(inp.lvpwd_mm, 1, " mm")}`],
-      ["LVMI / RWT", `${fmtNum(inp.lvmi_g_m2, 1, " g/m^2")} / ${fmtNum(inp.rwt, 2)}`, "LA Dim / LA:Ao", `${fmtNum(inp.la_dim_mm, 1, " mm")} / ${fmtNum(inp.la_ao_ratio, 2)}`],
-      ["E/A / E/e' / DT", `${fmtNum(inp.e_a_ratio, 2)} / ${fmtNum(inp.e_e_prime_ratio, 1)} / ${fmtNum(inp.dt_ms, 0, " ms")}`, "TAPSE / RV Dim", `${fmtNum(inp.tapse_cm, 2, " cm")} / ${fmtNum(inp.rv_dim_mm, 1, " mm")}`],
-      ["Documented MR / TR", `${inp.mr_severity_ord ?? "Missing"} / ${inp.tr_severity_ord ?? "Missing"} (0-4)`, "AF / RHD-Primary Valve", `${inp.dx_arrhythmia_af === 1 ? "Yes (1)" : inp.dx_arrhythmia_af === 0 ? "No (0)" : "Missing"} / ${rhdStr}`],
+      [
+        tx("Age / Sex", "Usia / Jenis Kelamin"),
+        `${fmtNum(inp.age_years, loc, 0, tx(" yr", " thn"))} / ${sexStr}`,
+        tx("LVEF Teichholz / Primary", "LVEF Teichholz / Primer"),
+        `${fmtNum(inp.lvef_teich_pct, loc, 1, "%")} / ${fmtNum(inp.lvef_primary_pct, loc, 1, "%")}`,
+      ],
+      [
+        "LVIDd / LVIDs",
+        `${fmtNum(inp.lvidd_mm, loc, 1, " mm")} / ${fmtNum(inp.lvids_mm, loc, 1, " mm")}`,
+        "IVSd / LVPWd",
+        `${fmtNum(inp.ivsd_mm, loc, 1, " mm")} / ${fmtNum(inp.lvpwd_mm, loc, 1, " mm")}`,
+      ],
+      [
+        "LVMI / RWT",
+        `${fmtNum(inp.lvmi_g_m2, loc, 1, " g/m^2")} / ${fmtNum(inp.rwt, loc, 2)}`,
+        tx("LA Diameter / LA:Ao", "Diameter LA / LA:Ao"),
+        `${fmtNum(inp.la_dim_mm, loc, 1, " mm")} / ${fmtNum(inp.la_ao_ratio, loc, 2)}`,
+      ],
+      [
+        "E/A / E/e' / DT",
+        `${fmtNum(inp.e_a_ratio, loc, 2)} / ${fmtNum(inp.e_e_prime_ratio, loc, 1)} / ${fmtNum(inp.dt_ms, loc, 0, tx(" ms", " mdtk"))}`,
+        tx("TAPSE / RV Basal", "TAPSE / Basal RV"),
+        `${fmtNum(inp.tapse_cm, loc, 2, " cm")} / ${fmtNum(inp.rv_dim_mm, loc, 1, " mm")}`,
+      ],
+      [
+        tx("Documented MR / TR", "Derajat MR / TR"),
+        `${inp.mr_severity_ord ?? tx("Missing", "Kosong")} / ${inp.tr_severity_ord ?? tx("Missing", "Kosong")} (0-4)`,
+        tx("AF / RHD-Primary Valve", "AF / Rematik-Katup Primer"),
+        `${afStr} / ${rhdStr}`,
+      ],
     ],
     [118, 140, 118, 139.28],
   );
 
   // Section 3: Vector 17-Segment Regional Wall Motion Bull's-Eye
-  pdf.addSectionTitle("3. AHA 17-Segment Regional Wall Motion Visualization & Derived Indices");
+  pdf.addSectionTitle(
+    tx(
+      "3. AHA 17-Segment Regional Wall-Motion Diagram & Derived Indices",
+      "3. Diagram Bull's-Eye 17 Segmen AHA dan Indeks Mekanika Regional",
+    ),
+  );
   pdf.ensureSpace(172);
   const wm = ctx.assessment.wallMotion;
   const beTop = pdf.y;
   const beCenterY = beTop - 84;
   pdf.drawVectorBullsEye(pdf.margin + 108, beCenterY, inp.segments_17);
 
-  // Right-side summary block beside the bull's-eye
   const rx = pdf.margin + 232;
   const rw = pdf.contentWidth - 232;
   pdf.drawRect(rx, beTop - 158, rw, 152, C_ROW_ALT, C_BORDER, 0.6);
-  const wmLines = [
-    `Visualized Segments (M): ${wm.visualized_count} / 17 (${wm.completeness_band})`,
-    `Strict M >= 12 Guard: ${wm.wmsi_ge12_valid ? "SATISFIED" : "NOT SATISFIED (WMSI = N/A)"}`,
-    `Provenance: ${wm.provenance}`,
-    `Global WMSI (17-seg): ${fmtNum(wm.wmsi_17seg, 4)}`,
-    `Spatial Dispersion SD_WMSI (1/M): ${fmtNum(wm.wmsi_spatial_dispersion_sd, 4)}`,
-    `Level Means — Basal: ${fmtNum(wm.wmsi_basal, 3)} | Mid: ${fmtNum(wm.wmsi_mid, 3)} | Apical: ${fmtNum(wm.wmsi_apical, 3)}`,
-    `Basal PLAX Pair: ${fmtNum(wm.rwma_basal_plax_pair, 3)} | Apical-Basal: ${fmtNum(wm.rwma_apical_minus_basal, 3)}`,
-    `Posteromedial Wall Proxy (4,5,10,11): ${fmtNum(wm.wmsi_pm_posteromedial, 3)}`,
-    `Anterolateral Wall Proxy (1,6,7,12): ${fmtNum(wm.wmsi_pm_anterolateral, 3)}`,
-    `Note: Regional scores are anatomical wall-segment proxies,`,
-    `NOT direct measurements of papillary muscle function.`,
-    `Legend: 1=Normal, 2=Hypo, 3=Akin, 4=Dysk, 5=Aneur, X=Unassessed`,
-  ];
+  const wmLines = isId
+    ? [
+        `Segmen Tervisualisasi (M): ${wm.visualized_count} / 17`,
+        `Syarat Minimal M >= 12: ${wm.wmsi_ge12_valid ? "TERPENUHI" : "BELUM TERPENUHI"}`,
+        `Sumber: ${formatProvenanceLabel(wm.provenance, loc)}`,
+        `WMSI Global (17 segmen): ${fmtNum(wm.wmsi_17seg, loc, 4)}`,
+        `Dispersi Spasial WMSI (1/M): ${fmtNum(wm.wmsi_spatial_dispersion_sd, loc, 4)}`,
+        `Rerata Basal: ${fmtNum(wm.wmsi_basal, loc, 3)} | Tengah: ${fmtNum(wm.wmsi_mid, loc, 3)} | Apikal: ${fmtNum(wm.wmsi_apical, loc, 3)}`,
+        `Pasangan Basal PLAX: ${fmtNum(wm.rwma_basal_plax_pair, loc, 3)} | Apikal-Basal: ${fmtNum(wm.rwma_apical_minus_basal, loc, 3)}`,
+        `Proksi Dinding Posteromedial (4,5,10,11): ${fmtNum(wm.wmsi_pm_posteromedial, loc, 3)}`,
+        `Proksi Dinding Anterolateral (1,6,7,12): ${fmtNum(wm.wmsi_pm_anterolateral, loc, 3)}`,
+        `Catatan: Skor regional adalah proksi dinding miokardium,`,
+        `BUKAN pengukuran langsung fungsi otot papilaris.`,
+        `Legenda: 1=Normal, 2=Hipo, 3=Akin, 4=Disk, 5=Aneur, X=Belum`,
+      ]
+    : [
+        `Visualized Segments (M): ${wm.visualized_count} / 17`,
+        `Strict M >= 12 Guard: ${wm.wmsi_ge12_valid ? "SATISFIED" : "NOT SATISFIED"}`,
+        `Provenance: ${formatProvenanceLabel(wm.provenance, loc)}`,
+        `Global WMSI (17-seg): ${fmtNum(wm.wmsi_17seg, loc, 4)}`,
+        `Spatial Dispersion SD_WMSI (1/M): ${fmtNum(wm.wmsi_spatial_dispersion_sd, loc, 4)}`,
+        `Level Means - Basal: ${fmtNum(wm.wmsi_basal, loc, 3)} | Mid: ${fmtNum(wm.wmsi_mid, loc, 3)} | Apical: ${fmtNum(wm.wmsi_apical, loc, 3)}`,
+        `Basal PLAX Pair: ${fmtNum(wm.rwma_basal_plax_pair, loc, 3)} | Apical-Basal: ${fmtNum(wm.rwma_apical_minus_basal, loc, 3)}`,
+        `Posteromedial Wall Proxy (4,5,10,11): ${fmtNum(wm.wmsi_pm_posteromedial, loc, 3)}`,
+        `Anterolateral Wall Proxy (1,6,7,12): ${fmtNum(wm.wmsi_pm_anterolateral, loc, 3)}`,
+        `Note: Regional scores are anatomical wall-segment proxies,`,
+        `NOT direct measurements of papillary muscle function.`,
+        `Legend: 1=Normal, 2=Hypo, 3=Akin, 4=Dysk, 5=Aneur, X=Unassessed`,
+      ];
   let wy = beTop - 18;
   wmLines.forEach((ln, idx) => {
-    pdf.drawText(ln, rx + 8, wy, idx >= 9 ? 6.8 : 7.5, idx < 5 ? "F2" : "F1", idx >= 9 ? C_MUTED : C_NAVY);
+    pdf.drawText(ln, rx + 8, wy, idx >= 9 ? 6.8 : 7.4, idx < 5 ? "F2" : "F1", idx >= 9 ? C_MUTED : C_NAVY);
     wy -= 11.8;
   });
   pdf.y = beTop - 168;
@@ -575,66 +691,175 @@ export function generateResearchReportPdf(ctx: ReportGenerationContext): Uint8Ar
   const s2 = ctx.assessment.study2;
   const s3 = ctx.assessment.study3;
 
-  pdf.addSectionTitle("4. Component 1 — LVEF Measurement Calibration (Ridge alpha=1.0 & LVEF < 40% Logit)");
+  pdf.addSectionTitle(
+    tx(
+      "4. Component I - Left Ventricular Ejection Fraction Calibration (Ridge alpha=1.0)",
+      "4. Komponen I - Kalibrasi Fraksi Ejeksi Ventrikel Kiri (Ridge alpha=1,0)",
+    ),
+  );
   const biplaneRow =
     ctx.observedBiplaneComparatorPct !== null && ctx.observedBiplaneComparatorPct !== undefined && Number.isFinite(ctx.observedBiplaneComparatorPct)
       ? [
-          "Optional Observed Biplane Comparator",
-          `${ctx.observedBiplaneComparatorPct.toFixed(1)}% (strictly comparator only — never used as model input; residual Cal - Obs = ${s1.calibratedLvefPct !== null ? (s1.calibratedLvefPct - ctx.observedBiplaneComparatorPct).toFixed(2) + " pp" : "N/A"})`,
+          tx("Optional Observed Biplane Comparator", "Pembanding Biplane Terukur Opsional"),
+          `${formatLocaleNumber(ctx.observedBiplaneComparatorPct, loc, 1)}% (${tx("comparator only - never used as model input; residual Cal - Obs =", "hanya pembanding - tidak masuk model; residual Kal - Obs =")} ${
+            s1.calibratedLvefPct !== null ? `${formatLocaleNumber(s1.calibratedLvefPct - ctx.observedBiplaneComparatorPct, loc, 2, true)} pp` : "N/A"
+          })`,
         ]
-      : ["Optional Observed Biplane Comparator", "Not provided"];
+      : [tx("Optional Observed Biplane Comparator", "Pembanding Biplane Terukur Opsional"), tx("Not provided", "Tidak diisi")];
+
+  const s1ImpNames = s1.imputedFeatures.map((f) => getClinicalParamLabel(f, loc, { short: true })).join(", ");
 
   pdf.addTable(
-    ["Metric / Safeguard Field", "Computed Value / Research Disclosure"],
+    [tx("Analytical Metric / Safeguard", "Metrik Analitik / Pengaman"), tx("Computed Value / Research Disclosure", "Nilai Terhitung / Pengungkapan Penelitian")],
     [
-      ["Model Eligibility & Locked Criteria", s1.eligible ? "ELIGIBLE (Locked adult age 18-110 & valid Teichholz 5-95% met)" : `INELIGIBLE: ${s1.ineligibilityReasons.join("; ")}`],
-      ["Original Teichholz LVEF", fmtNum(s1.teichholzInputPct, 2, "%")],
-      ["Calibrated LVEF Estimate (Not True Measured LVEF)", fmtNum(s1.calibratedLvefPct, 2, "%")],
-      ["Calibration Delta (Calibrated - Teichholz)", s1.deltaFromTeichholzPct !== null ? `${s1.deltaFromTeichholzPct >= 0 ? "+" : ""}${s1.deltaFromTeichholzPct.toFixed(2)} percentage points (pp)` : "N/A"],
-      ["LVEF Band Transition (Raw -> Calibrated)", s1.lvefBandCalibrated ? `${s1.lvefBandRaw} -> ${s1.lvefBandCalibrated} (${s1.reclassified ? "Reclassified" : "Unchanged"})` : "N/A"],
-      ["Probability Biplane Comparator LVEF < 40%", `${fmtPctProb(s1.probLvefLt40)} | Locked Threshold: ${s1.thresholdUsed} -> ${s1.predLvefLt40AtDevThreshold === null ? "N/A" : s1.predLvefLt40AtDevThreshold ? "Above Threshold (>=0.5162)" : "Below Threshold (<0.5162)"}`],
+      [
+        tx("Eligibility Criteria", "Kriteria Kelayakan"),
+        s1.eligible
+          ? tx("ELIGIBLE (Adult age 18-110 and valid Teichholz LVEF 5-95% met)", "LAYAK (Usia dewasa 18-110 tahun dan LVEF Teichholz 5-95% terpenuhi)")
+          : `${tx("INELIGIBLE", "TIDAK LAYAK")}: ${s1.ineligibilityReasons.join("; ")}`,
+      ],
+      [tx("Original Teichholz LVEF", "LVEF Teichholz Awal"), fmtNum(s1.teichholzInputPct, loc, 2, "%")],
+      [tx("Calibrated LVEF Estimate (Not Direct Biplane)", "Estimasi LVEF Terkalibrasi (Bukan Biplane Langsung)"), fmtNum(s1.calibratedLvefPct, loc, 2, "%")],
+      [
+        tx("Calibration Adjustment (Calibrated - Teichholz)", "Penyesuaian Kalibrasi (Terkalibrasi - Teichholz)"),
+        s1.deltaFromTeichholzPct !== null ? `${formatLocaleNumber(s1.deltaFromTeichholzPct, loc, 2, true)} ${tx("percentage points (pp)", "poin persentase (pp)")}` : "N/A",
+      ],
+      [
+        tx("LVEF Category Transition", "Transisi Kategori LVEF"),
+        s1.lvefBandCalibrated
+          ? `${s1.lvefBandRaw} -> ${s1.lvefBandCalibrated} (${s1.reclassified ? tx("Reclassified", "Tereklasifikasi") : tx("Unchanged", "Tetap")})`
+          : "N/A",
+      ],
+      [
+        tx("Companion Probability Biplane LVEF < 40%", "Probabilitas Pendamping LVEF Biplane < 40%"),
+        `${fmtPctProb(s1.probLvefLt40, loc)} | ${tx("Threshold", "Ambang")}: ${formatLocaleNumber(s1.thresholdUsed, loc, 4)} -> ${
+          s1.predLvefLt40AtDevThreshold === null ? "N/A" : s1.predLvefLt40AtDevThreshold ? tx("Above Threshold", "Di Atas Ambang") : tx("Below Threshold", "Di Bawah Ambang")
+        }`,
+      ],
       biplaneRow,
-      ["Observed / Imputed Predictors", `${s1.observedFeatureCount}/${s1.totalFeatureCount} observed (${(s1.imputedFraction * 100).toFixed(1)}% median-imputed: ${s1.imputedFeatures.length > 0 ? s1.imputedFeatures.join(", ") : "None"})`],
-      ["Applicability Warnings & Limitations", s1.applicabilityWarnings.length > 0 ? s1.applicabilityWarnings.join(" | ") : "None triggered. Note: Temporal validation LoA width 15.59 pp (MAE 2.84 pp); calibration cannot substitute for direct Biplane measurement."],
+      [
+        tx("Observed / Median-Imputed Parameters", "Parameter Teramati / Imputasi Median"),
+        `${s1.observedFeatureCount}/${s1.totalFeatureCount} ${tx("observed", "teramati")} (${formatLocaleNumber(s1.imputedFraction * 100, loc, 1)}% ${tx("imputed", "diimputasi")}: ${s1ImpNames || tx("None", "Tidak ada")})`,
+      ],
+      [
+        tx("Applicability & Limitations", "Aplikabilitas dan Keterbatasan"),
+        s1.applicabilityWarnings.length > 0
+          ? s1.applicabilityWarnings.join(" | ")
+          : tx(
+              "None triggered. Temporal evaluation 95% LoA width remains 15.59 pp (MAE 2.84 pp); calibration does not replace direct Biplane measurement.",
+              "Tidak ada peringatan khusus. Lebar batas kesepakatan 95% evaluasi temporal tetap 15,59 pp (MAE 2,84 pp); kalibrasi tidak menggantikan pengukuran Biplane langsung.",
+            ),
+      ],
     ],
     [168, 347.28],
   );
 
-  pdf.addSectionTitle("5. Component 2 — Multidomain Cross-Sectional MR >= 3 Characterization (B5 L2 Logit)");
+  pdf.addSectionTitle(
+    tx(
+      "5. Component II - Multidomain Cross-Sectional MR >= Grade 3 Characterization",
+      "5. Komponen II - Karakterisasi Multidomain Lintas-Seksional MR >= Derajat 3",
+    ),
+  );
   const topC2 = s2.eligible
     ? [...s2.featureContributions]
         .sort((a, b) => Math.abs(b.logOddsContribution) - Math.abs(a.logOddsContribution))
         .slice(0, 5)
-        .map((c) => `${c.feature}: ${c.logOddsContribution >= 0 ? "+" : ""}${c.logOddsContribution.toFixed(3)}`)
+        .map((c) => `${getClinicalParamLabel(c.feature, loc, { short: true })}: ${formatLocaleNumber(c.logOddsContribution, loc, 3, true)}`)
         .join("; ")
     : "N/A";
+  const s2ImpNames = s2.imputedFeatures.map((f) => getClinicalParamLabel(f, loc, { short: true })).join(", ");
+
   pdf.addTable(
-    ["Metric / Safeguard Field", "Computed Value / Research Disclosure"],
+    [tx("Analytical Metric / Safeguard", "Metrik Analitik / Pengaman"), tx("Computed Value / Research Disclosure", "Nilai Terhitung / Pengungkapan Penelitian")],
     [
-      ["Model Eligibility & Safeguards", s2.eligible ? "ELIGIBLE (Cross-sectional non-RHD/primary-valve domain; zero MR-defining predictors)" : `INELIGIBLE (Locked met: ${s2.lockedInclusionCriteriaMet ? "Yes" : "No"}): ${s2.ineligibilityReasons.join("; ")}`],
-      ["Contemporaneous MR >= 3 Probability", fmtPctProb(s2.probMrGe3)],
-      ["Locked Research Threshold (0.0458)", s2.predMrGe3AtDevThreshold === null ? "N/A" : s2.predMrGe3AtDevThreshold ? "Above locked Youden threshold (>= 0.0458)" : "Below locked Youden threshold (< 0.0458)"],
-      ["Documented MR Grade (Reference Only)", inp.mr_severity_ord !== null && inp.mr_severity_ord !== undefined ? `Grade ${inp.mr_severity_ord} (strictly excluded from B5 predictors)` : "Not documented"],
-      ["Observed / Imputed Predictors", `${s2.observedFeatureCount}/${s2.totalFeatureCount} observed (${(s2.imputedFraction * 100).toFixed(1)}% imputed: ${s2.imputedFeatures.length > 0 ? s2.imputedFeatures.join(", ") : "None"})`],
-      ["Top Standardized Log-Odds Terms (Non-Causal)", `${topC2} (Exact additive linear log-odds terms — NOT causal effects, SHAP values, or clinical importance)`],
-      ["B0 Global Comparison Status", "Individual B0 inference UNAVAILABLE (no locked full-precision B0 estimator artifact in FENOTIPE-LOCKED-v3.0-2026-12-26). Verified aggregate temporal benchmark: B0 AUROC 0.7539 / AUPRC 0.1989 vs B5 AUROC 0.8863 / AUPRC 0.3790 (+0.1324)."],
-      ["Applicability Warnings & Scope Caveats", s2.applicabilityWarnings.length > 0 ? s2.applicabilityWarnings.join(" | ") : "Cross-sectional characterization only — NOT future MR prediction, NOT confirmed functional MR, NOT quantitative PISA severity prediction."],
+      [
+        tx("Eligibility & Domain Safeguards", "Kelayakan dan Pengaman Domain"),
+        s2.eligible
+          ? tx("ELIGIBLE (Cross-sectional non-rheumatic/primary-valve domain; zero MR-defining predictors)", "LAYAK (Domain lintas-seksional non-rematik/katup primer; nol prediktor pendefinisi MR)")
+          : `${tx("INELIGIBLE", "TIDAK LAYAK")}: ${s2.ineligibilityReasons.join("; ")}`,
+      ],
+      [tx("Cross-Sectional Probability MR >= 3", "Probabilitas Lintas-Seksional MR >= 3"), fmtPctProb(s2.probMrGe3, loc)],
+      [
+        tx("Operating Threshold (0.0458)", "Titik Operasi (0,0458)"),
+        s2.predMrGe3AtDevThreshold === null
+          ? "N/A"
+          : s2.predMrGe3AtDevThreshold
+            ? tx("Above development Youden threshold (>= 0.0458)", "Di atas ambang Youden pengembangan (>= 0,0458)")
+            : tx("Below development Youden threshold (< 0.0458)", "Di bawah ambang Youden pengembangan (< 0,0458)"),
+      ],
+      [
+        tx("Documented MR Grade (Reference Only)", "Derajat MR Tercatat (Referensi Saja)"),
+        inp.mr_severity_ord !== null && inp.mr_severity_ord !== undefined
+          ? `${tx("Grade", "Derajat")} ${inp.mr_severity_ord} (${tx("strictly excluded from predictors", "dikeluarkan ketat dari prediktor")})`
+          : tx("Not documented", "Tidak terdokumentasi"),
+      ],
+      [
+        tx("Observed / Imputed Parameters", "Parameter Teramati / Imputasi"),
+        `${s2.observedFeatureCount}/${s2.totalFeatureCount} ${tx("observed", "teramati")} (${formatLocaleNumber(s2.imputedFraction * 100, loc, 1)}% ${tx("imputed", "diimputasi")}: ${s2ImpNames || tx("None", "Tidak ada")})`,
+      ],
+      [
+        tx("Largest Standardized Log-Odds Terms", "Suku Log-Odds Terstandar Terbesar"),
+        `${topC2} (${tx("exact linear log-odds terms - NOT causal effects or SHAP values", "suku log-odds linear eksak - BUKAN efek kausal atau nilai SHAP")})`,
+      ],
+      [
+        tx("Aggregate Global-Index Benchmark", "Pembanding Agregat Indeks Global"),
+        tx(
+          "Verified aggregate temporal comparison (n=2,900): Four conventional global indices AUROC 0.7539 / AUPRC 0.1989 vs Multidomain 19-parameter L2 AUROC 0.8863 / AUPRC 0.3790 (+0.1324).",
+          "Perbandingan agregat temporal terverifikasi (n=2.900): Empat indeks global konvensional AUROC 0,7539 / AUPRC 0,1989 vs Logistik L2 multidomain 19 parameter AUROC 0,8863 / AUPRC 0,3790 (+0,1324).",
+        ),
+      ],
+      [
+        tx("Scope Limitations", "Batas Cakupan"),
+        s2.applicabilityWarnings.length > 0
+          ? s2.applicabilityWarnings.join(" | ")
+          : tx(
+              "Cross-sectional characterization only - NOT future MR prediction, NOT confirmed functional MR etiology, and NOT quantitative PISA severity.",
+              "Karakterisasi lintas-seksional murni - BUKAN prediksi MR masa depan, BUKAN konfirmasi etiologi MR fungsional, dan BUKAN keparahan PISA kuantitatif.",
+            ),
+      ],
     ],
     [168, 347.28],
   );
 
-  pdf.addSectionTitle("6. Component 3 — Continuous Multidimensional Phenomapping (Oriented EFA Varimax-4)");
+  pdf.addSectionTitle(
+    tx(
+      "6. Component III - Continuous Multidimensional Phenomapping (Four-Factor EFA)",
+      "6. Komponen III - Fenomapping Multidimensional Kontinu (EFA Empat Faktor)",
+    ),
+  );
   pdf.addTable(
-    ["Continuous Latent Dimension", "Signed Posterior Score", "Scientific Interpretation & Completeness"],
+    [tx("Continuous Latent Dimension", "Dimensi Laten Kontinu"), tx("Signed Score", "Skor Bertanda"), tx("Physiological Interpretation", "Interpretasi Fisiologis")],
     s3.eligible && s3.scores
       ? [
-          ["F1: Systolic Dysfunction & Regional Wall Motion", `${s3.scores.F1 >= 0 ? "+" : ""}${s3.scores.F1.toFixed(4)}`, "Higher values reflect lower LVEF, higher WMSI, and elevated spatial wall-motion dispersion (continuous z-scale)."],
-          ["F2: Left Ventricular Dilation & Hypertrophy", `${s3.scores.F2 >= 0 ? "+" : ""}${s3.scores.F2.toFixed(4)}`, "Higher values reflect larger LVIDd, higher LVMI, and eccentric dilation remodeling."],
-          ["F3: Concentric Left Ventricular Remodeling", `${s3.scores.F3 >= 0 ? "+" : ""}${s3.scores.F3.toFixed(4)}`, "Higher values reflect elevated RWT and concentric wall-thickening geometry."],
-          ["F4: Valvular Regurgitation & Ventricular Filling", `${s3.scores.F4 >= 0 ? "+" : ""}${s3.scores.F4.toFixed(4)}`, "Higher values reflect LA dilation, elevated E/e' and E/A, and documented MR/TR burden."],
+          [
+            tx("F1: Systolic Dysfunction & Regional Wall Motion", "F1: Disfungsi Sistolik & Gerak Dinding Regional"),
+            formatLocaleNumber(s3.scores.F1, loc, 4, true),
+            tx("Higher values reflect lower primary LVEF, higher WMSI, and greater spatial dispersion.", "Nilai lebih tinggi mencerminkan LVEF primer lebih rendah, WMSI tinggi, dan dispersi spasial besar."),
+          ],
+          [
+            tx("F2: LV Cavity Dilation & Hypertrophy", "F2: Dilatasi Rongga & Hipertrofi LV"),
+            formatLocaleNumber(s3.scores.F2, loc, 4, true),
+            tx("Higher values reflect larger LVIDd, higher LVMI, and eccentric dilation remodeling.", "Nilai lebih tinggi mencerminkan LVIDd lebih besar, LVMI tinggi, dan remodeling dilatasi eksentrik."),
+          ],
+          [
+            tx("F3: Concentric Left Ventricular Remodeling", "F3: Remodeling Ventrikel Kiri Konsentris"),
+            formatLocaleNumber(s3.scores.F3, loc, 4, true),
+            tx("Higher values reflect elevated relative wall thickness (RWT) and concentric thickening.", "Nilai lebih tinggi mencerminkan peningkatan ketebalan dinding relatif (RWT) dan penebalan konsentris."),
+          ],
+          [
+            tx("F4: Valvular Regurgitation & Filling Burden", "F4: Regurgitasi Katup & Beban Pengisian"),
+            formatLocaleNumber(s3.scores.F4, loc, 4, true),
+            tx("Higher values reflect LA dilation, elevated E/e' and E/A, and documented MR/TR severity.", "Nilai lebih tinggi mencerminkan dilatasi LA, peningkatan E/e' dan E/A, serta beban MR/TR terdokumentasi."),
+          ],
         ]
       : [
-          ["Complete-Case Requirement (14/14 Indicators)", "INELIGIBLE", `Strict complete-case rule enforced (zero silent imputation). Missing ${s3.missingRequiredFeatures.length} indicator(s): ${s3.missingRequiredFeatures.join(", ")}.`],
+          [
+            tx("Complete-Case Requirement (14/14 Parameters)", "Syarat Kasus Lengkap (14/14 Parameter)"),
+            tx("INCOMPLETE", "BELUM LENGKAP"),
+            `${tx("Strict complete-case rule enforced (zero silent imputation). Missing:", "Aturan kasus lengkap ketat aktif (nol imputasi senyap). Kurang:")} ${s3.missingRequiredFeatures
+              .map((f) => getClinicalParamLabel(f, loc, { short: true }))
+              .join(", ")}.`,
+          ],
         ],
     [190, 95, 230.28],
   );
@@ -642,27 +867,42 @@ export function generateResearchReportPdf(ctx: ReportGenerationContext): Uint8Ar
     pdf.drawVectorFactorChart(s3.scores);
   }
   pdf.addParagraph(
-    "Methodological Safeguard: Factor scores are computed via the exact locked posterior transformation Z = (Xs - fa_mean) W_oriented (perm=[1,0,2,3], sign=[+1,+1,+1,+1]). They represent continuous signed coordinates rather than discrete patient clusters, arbitrary severity categories, or percentages.",
+    tx(
+      "Methodological Note: Factor coordinates represent continuous signed posterior-mean scores anchored to the development cohort mean (0.0) without discrete cluster labels or artificial severity cutoffs.",
+      "Catatan Metodologis: Koordinat faktor merupakan skor rata-rata posterior bertanda kontinu terhadap rerata kohort pengembangan (0,0) tanpa label klaster diskrit ataupun ambang keparahan buatan.",
+    ),
     7.8,
     C_MUTED,
   );
 
   // Section 7: Integrated Research Interpretation, Provenance & References
-  pdf.addSectionTitle("7. Integrated Multidimensional Profile, Model Provenance & Key References");
+  pdf.addSectionTitle(
+    tx(
+      "7. Parallel Independence, Technical Provenance & Key References",
+      "7. Independensi Paralel, Provenans Teknis, dan Referensi Utama",
+    ),
+  );
   pdf.addParagraph(
-    "Parallel Independence Notice: The three FENOTIPE analytical components evaluate distinct scientific constructs (Measurement Calibration, Cross-Sectional MR Characterization, and Continuous Multidimensional Structural Representation). Calibrated LVEF from Component 1 is never fed into Component 2 or Component 3, and no composite clinical risk score or treatment recommendation is produced.",
+    tx(
+      "Parallel Independence Notice: The three analytical components evaluate distinct scientific constructs (Measurement Calibration, Cross-Sectional MR Characterization, and Continuous Phenotypic Representation). Calibrated LVEF from Component I is never fed into Component II or Component III, and no composite clinical risk score or treatment recommendation is produced.",
+      "Pemberitahuan Independensi Paralel: Ketiga komponen analitik mengevaluasi konstruk ilmiah yang berbeda (Kalibrasi Pengukuran, Karakterisasi MR Lintas-Seksional, dan Representasi Fenotipik Kontinu). Nilai LVEF terkalibrasi dari Komponen I tidak pernah dimasukkan ke Komponen II atau Komponen III, serta tidak dihasilkan skor risiko klinis komposit ataupun rekomendasi terapi.",
+    ),
     8.1,
     C_SLATE,
   );
   if (ctx.assessment.outOfDistributionWarnings.length > 0 || ctx.assessment.validationNotices.length > 0) {
     pdf.addCalloutBox(
-      "Input Validation & Out-of-Distribution Audit Trail",
-      `Validation notices: ${ctx.assessment.validationNotices.map((n) => `${n.field}:${n.flag}`).join(", ") || "None"} | OOD / Provenance warnings: ${ctx.assessment.outOfDistributionWarnings.join(" ; ") || "None"}`,
+      tx("Input Validation & Distribution Notices", "Catatan Validasi Masukan dan Sebaran Nilai"),
+      `${tx("Validation notices:", "Catatan validasi:")} ${
+        ctx.assessment.validationNotices
+          .map((n) => `${getClinicalParamLabel(n.field, loc, { short: true })}: ${formatValidationFlag(n.flag, loc)}`)
+          .join(", ") || tx("None", "Tidak ada")
+      } | ${tx("Distribution notices:", "Catatan sebaran:")} ${ctx.assessment.outOfDistributionWarnings.join(" ; ") || tx("None", "Tidak ada")}`,
     );
   }
 
   pdf.addTable(
-    ["Locked Model Artifact", "Hyperparameters", "Release JSON SHA-256 (32 hex)"],
+    [tx("Model Artifact", "Artefak Model"), tx("Verified Hyperparameters", "Hiperparameter Terverifikasi"), "Release JSON SHA-256 (32 hex)"],
     MODEL_MANIFEST.models.map((m) => [
       m.id,
       Object.entries(m.verified_hyperparameters)
@@ -674,7 +914,10 @@ export function generateResearchReportPdf(ctx: ReportGenerationContext): Uint8Ar
   );
 
   pdf.addParagraph(
-    "Key Methodological References: [1] Lang RM et al. Recommendations for Cardiac Chamber Quantification by Echocardiography in Adults (JASE/EHJCI). [2] Cerqueira MD et al. Standardized Myocardial Segmentation and Nomenclature for Tomographic Imaging of the Heart (AHA 17-Segment Model). [3] Zoghbi WA et al. Recommendations for Noninvasive Evaluation of Native Valvular Regurgitation (JASE). [4] Collins GS et al. TRIPOD+AI Statement for Transparent Reporting of Prediction Model Studies (BMJ 2024). [5] Temporal evaluation in RSUDZA (2019-2026) is single-center temporal validation and does NOT constitute external multicenter validation; blinded clinical adjudication (n=229) remains pending.",
+    tx(
+      "Key Methodological References: [1] Lang RM et al. Recommendations for Cardiac Chamber Quantification by Echocardiography in Adults (JASE/EHJCI). [2] Cerqueira MD et al. Standardized Myocardial Segmentation and Nomenclature for Tomographic Imaging of the Heart (AHA 17-Segment Model). [3] Zoghbi WA et al. Recommendations for Noninvasive Evaluation of Native Valvular Regurgitation (JASE). [4] Collins GS et al. TRIPOD+AI Statement (BMJ 2024). Single-center temporal evaluation (RSUDZA, 2019-2026) does NOT constitute multicenter external validation; blinded cardiologist adjudication (n=229) remains pending.",
+      "Referensi Metodologis Utama: [1] Lang RM dkk. Recommendations for Cardiac Chamber Quantification by Echocardiography in Adults (JASE/EHJCI). [2] Cerqueira MD dkk. Standardized Myocardial Segmentation and Nomenclature (Model 17 Segmen AHA). [3] Zoghbi WA dkk. Recommendations for Noninvasive Evaluation of Native Valvular Regurgitation (JASE). [4] Collins GS dkk. TRIPOD+AI Statement (BMJ 2024). Evaluasi temporal satu pusat (RSUDZA, 2019-2026) bukan validasi eksternal multisenter; adjudikasi dokter spesialis jantung tersamar (n=229) masih tertunda.",
+    ),
     7.4,
     C_MUTED,
   );
@@ -783,6 +1026,7 @@ export function generateResearchReportJson(ctx: ReportGenerationContext): string
       research_use_limitation: RESEARCH_USE_STATEMENT,
       release_version: RELEASE_VERSION,
       baseline_version: ctx.assessment.baselineVersion,
+      report_locale: ctx.locale,
       academic_identity: {
         title_en: RESEARCH_IDENTITY.titleEn,
         title_id: RESEARCH_IDENTITY.titleId,
@@ -800,9 +1044,9 @@ export function generateResearchReportJson(ctx: ReportGenerationContext): string
       model_provenance: MODEL_MANIFEST.models.map((m) => ({
         id: m.id,
         component: m.component,
+        hyperparameters: m.verified_hyperparameters,
         sha256: m.sha256,
         source_joblib_sha256: m.source_joblib_sha256,
-        verified_hyperparameters: m.verified_hyperparameters,
       })),
     },
     null,

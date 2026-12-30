@@ -6,6 +6,7 @@ import {
   NAV_LABELS,
   RESEARCH_USE_BANNER_TEXT,
   getEcosystemUrls,
+  useDocumentTitle,
   useI18n,
 } from "@fenotipe/internationalization";
 import { RESEARCH_IDENTITY } from "@fenotipe/research-evidence";
@@ -46,6 +47,11 @@ function PlatformShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const urls = getEcosystemUrls(import.meta.env.BASE_URL);
 
+  useDocumentTitle(
+    "FENOTIPE Research Platform — Multidimensional Echocardiographic Characterization",
+    "Platform Riset FENOTIPE — Karakterisasi Ekokardiografi Multidimensional",
+  );
+
   useEffect(() => {
     const onHash = () => setRoute(parseHashRoute());
     window.addEventListener("hashchange", onHash);
@@ -67,7 +73,7 @@ function PlatformShell() {
         urls={urls}
         locale={locale}
         onLocaleChange={setLocale}
-        baselineVersion={RESEARCH_IDENTITY.baselineVersion}
+        academicBadge={locale === "id" ? RESEARCH_IDENTITY.academicTagId : RESEARCH_IDENTITY.academicTagEn}
         brandSubtitle={t(
           "Faculty of Medicine · Universitas Syiah Kuala",
           "Fakultas Kedokteran · Universitas Syiah Kuala",
@@ -88,7 +94,10 @@ function PlatformShell() {
       />
 
       <div className="fn-shell">
-        <nav className={`fn-sidebar ${mobileMenuOpen ? "open" : ""}`} aria-label="Primary Research Navigation">
+        <nav
+          className={`fn-sidebar ${mobileMenuOpen ? "open" : ""}`}
+          aria-label={t("Primary Research Navigation", "Navigasi Utama Penelitian")}
+        >
           <div className="fn-nav-group-label">{t("Dissertation Sections", "Bagian Penelitian")}</div>
           <ul className="fn-nav-list">
             {ROUTES.map((r) => (
@@ -112,10 +121,10 @@ function PlatformShell() {
             {t("Cardiology & Vascular Medicine, FK USK", "Kardiologi & Kedokteran Vaskular, FK USK")}
             <br />
             <br />
-            <span>{t("Companion Application:", "Aplikasi Pendamping:")}</span>
+            <span>{t("Companion Demonstration:", "Aplikasi Pendamping:")}</span>
             <br />
             <a href={urls.workstation}>FENOTIPE Research Workstation</a>{" "}
-            ({t("Public Synthetic Operational", "Sintetis Publik Operasional")})
+            ({t("Synthetic Research Mode", "Mode Riset Sintetis")})
           </div>
         </nav>
 
@@ -135,7 +144,6 @@ function PlatformShell() {
       <GlobalFooter
         promovendus={RESEARCH_IDENTITY.promovendus}
         affiliation={`${locale === "id" ? RESEARCH_IDENTITY.departmentId : RESEARCH_IDENTITY.departmentEn}, ${RESEARCH_IDENTITY.location}`}
-        baselineVersion={`${RESEARCH_IDENTITY.baselineVersion} · v0.3.1-release-candidate`}
         researchUseBanner={RESEARCH_USE_BANNER_TEXT[locale]}
       />
     </div>

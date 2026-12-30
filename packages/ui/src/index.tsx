@@ -1,6 +1,6 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import katex from "katex";
-import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, Maximize2, ShieldAlert, X } from "lucide-react";
 
 export function KaTeXBlock({
   tex,
@@ -24,7 +24,11 @@ export function KaTeXBlock({
   }, [tex]);
 
   return (
-    <div className="fn-eq-row" role="region" aria-label={label ?? (equationNumber ? `Equation ${equationNumber}` : "Mathematical equation")}>
+    <div
+      className="fn-eq-row"
+      role="region"
+      aria-label={label ?? (equationNumber ? `Equation ${equationNumber}` : "Mathematical equation")}
+    >
       <div className="fn-eq-spacer" aria-hidden="true" />
       <div className="fn-eq-math" dangerouslySetInnerHTML={{ __html: html }} />
       <div className="fn-eq-num">{equationNumber ?? ""}</div>
@@ -94,47 +98,158 @@ export function StatusBadge({
   return <span className={`fn-badge fn-badge-${status}`}>{text}</span>;
 }
 
+export function PageToc({
+  items,
+  label,
+}: {
+  items: Array<{ id: string; label: string }>;
+  label: string;
+}) {
+  const handleJump = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  return (
+    <nav className="fn-page-toc" aria-label={label}>
+      <span className="fn-page-toc-label">{label}:</span>
+      <div className="fn-page-toc-links">
+        {items.map((it) => (
+          <button key={it.id} type="button" className="fn-toc-chip" onClick={() => handleJump(it.id)}>
+            {it.label}
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 export function FigureFrame({
   figureId,
   title,
   population,
   source,
   children,
+  preExplanation,
   explanation,
   interpretation,
+  abbreviations,
   limitations,
+  locale = "en",
+  zoomable = true,
 }: {
   figureId: string;
   title: string;
   population: string;
   source: string;
   children: React.ReactNode;
+  preExplanation?: string;
   explanation: string;
   interpretation: string;
+  abbreviations?: string;
   limitations?: string;
+  locale?: "en" | "id";
+  zoomable?: boolean;
 }) {
+  const [zoomed, setZoomed] = useState(false);
+  const isId = locale === "id";
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomed(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [zoomed]);
+
   return (
-    <figure className="fn-figure">
-      <div className="fn-figure-head">
-        <div>
-          <span className="fn-figure-id">{figureId}</span>
-          <figcaption className="fn-figure-title">{title}</figcaption>
+    <>
+      <figure className="fn-figure">
+        <div className="fn-figure-head">
+          <div>
+            <span className="fn-figure-id">{figureId}</span>
+            <figcaption className="fn-figure-title">{title}</figcaption>
+          </div>
+          <div className="fn-figure-head-right">
+            <div className="fn-figure-pop">{population}</div>
+            {zoomable && (
+              <button
+                type="button"
+                className="fn-zoom-btn"
+                onClick={() => setZoomed(true)}
+                aria-label={isId ? `Perbesar ${title}` : `Enlarge ${title}`}
+                title={isId ? "Perbesar visualisasi" : "Enlarge visualization"}
+              >
+                <Maximize2 size={13} aria-hidden="true" />
+                <span>{isId ? "Perbesar" : "Zoom"}</span>
+              </button>
+            )}
+          </div>
         </div>
-        <div className="fn-figure-pop">{population}</div>
-      </div>
-      <div className="fn-figure-canvas">{children}</div>
-      <div className="fn-figure-meta">
-        <p><strong>How to read / Explanation:</strong> {explanation}</p>
-        <p><strong>Clinical & Statistical Interpretation:</strong> {interpretation}</p>
-        {limitations && (
-          <p className="fn-figure-limit">
-            <AlertTriangle size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 5 }} />
-            <strong>Limitations:</strong> {limitations}
-          </p>
+        {preExplanation && (
+          <div className="fn-figure-pre">
+            <p>{preExplanation}</p>
+          </div>
         )}
-        <div className="fn-figure-source">Traceable Source: {source}</div>
-      </div>
-    </figure>
+        <div className="fn-figure-canvas">{children}</div>
+        <div className="fn-figure-meta">
+          <p>
+            <strong>{isId ? "Cara Membaca dan Penjelasan:" : "How to Read and Explanation:"}</strong>{" "}
+            {explanation}
+          </p>
+          <p>
+            <strong>{isId ? "Interpretasi Klinis dan Statistik:" : "Clinical and Statistical Interpretation:"}</strong>{" "}
+            {interpretation}
+          </p>
+          {abbreviations && (
+            <p className="fn-figure-abbr">
+              <strong>{isId ? "Singkatan dan Satuan:" : "Abbreviations and Units:"}</strong>{" "}
+              {abbreviations}
+            </p>
+          )}
+          {limitations && (
+            <p className="fn-figure-limit">
+              <AlertTriangle size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 5 }} aria-hidden="true" />
+              <strong>{isId ? "Keterbatasan:" : "Limitations:"}</strong> {limitations}
+            </p>
+          )}
+          <div className="fn-figure-source">
+            {isId ? "Sumber Ilmiah:" : "Scientific Source:"} {source}
+          </div>
+        </div>
+      </figure>
+
+      {zoomed && (
+        <div
+          className="fn-lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          onClick={() => setZoomed(false)}
+        >
+          <div className="fn-lightbox-card" onClick={(e) => e.stopPropagation()}>
+            <div className="fn-lightbox-head">
+              <div>
+                <span className="fn-figure-id">{figureId}</span>
+                <div className="fn-figure-title">{title}</div>
+              </div>
+              <button
+                type="button"
+                className="fn-btn-outline"
+                onClick={() => setZoomed(false)}
+                aria-label={isId ? "Tutup pratinjau" : "Close enlarged view"}
+              >
+                <X size={15} aria-hidden="true" /> {isId ? "Tutup" : "Close"}
+              </button>
+            </div>
+            <div className="fn-lightbox-body">{children}</div>
+            <div className="fn-lightbox-foot">
+              <span>{population}</span> · <span>{source}</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -167,7 +282,8 @@ export interface GlobalTopbarProps {
   };
   locale: "en" | "id";
   onLocaleChange: (locale: "en" | "id") => void;
-  baselineVersion: string;
+  baselineVersion?: string;
+  academicBadge?: string;
   brandSubtitle: string;
   navLabels: {
     home: string;
@@ -189,7 +305,7 @@ export function GlobalTopbar({
   urls,
   locale,
   onLocaleChange,
-  baselineVersion,
+  academicBadge,
   brandSubtitle,
   navLabels,
   researchUseBanner,
@@ -202,6 +318,10 @@ export function GlobalTopbar({
     { key: "platform", label: navLabels.platform, compactLabel: "Platform", href: urls.platform },
     { key: "workstation", label: navLabels.workstation, compactLabel: "Workstation", href: urls.workstation },
   ];
+
+  const badgeText =
+    academicBadge ??
+    (locale === "id" ? "Portal Riset Doktoral" : "Doctoral Research Portal");
 
   return (
     <>
@@ -232,7 +352,7 @@ export function GlobalTopbar({
           </nav>
 
           <div className="fn-topbar-actions">
-            <span className="fn-baseline-tag">{baselineVersion}</span>
+            <span className="fn-baseline-tag">{badgeText}</span>
             <div className="fn-lang-switch" role="group" aria-label={navLabels.languageSwitchAria}>
               <button
                 type="button"
@@ -291,19 +411,16 @@ export function GlobalTopbar({
 export function GlobalFooter({
   promovendus,
   affiliation,
-  baselineVersion,
   researchUseBanner,
 }: {
   promovendus: string;
   affiliation: string;
-  baselineVersion: string;
+  baselineVersion?: string;
   researchUseBanner: string;
 }) {
   return (
     <footer className="fn-footer">
-      <strong>FENOTIPE Research</strong> · {promovendus} · {affiliation}. Baseline:{" "}
-      <code>{baselineVersion}</code>. {researchUseBanner}
+      <strong>FENOTIPE Research</strong> · {promovendus} · {affiliation} · {researchUseBanner}
     </footer>
   );
 }
-

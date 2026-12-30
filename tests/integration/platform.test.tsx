@@ -19,7 +19,7 @@ import {
 } from "../../apps/research-workstation/src/index";
 import syntheticCases from "../../data/synthetic/synthetic-cases.json";
 
-describe("FENOTIPE Research Platform — Bilingual UI & Scientific Integration", () => {
+describe("FENOTIPE Research Platform — Bilingual UI & Scientific Integration (v0.4.0)", () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.location.hash = "#/";
@@ -48,7 +48,7 @@ describe("FENOTIPE Research Platform — Bilingual UI & Scientific Integration",
         /Pengembangan Pendekatan Multidimensional Berbantuan Machine Learning untuk Karakterisasi Struktur dan Fungsi Jantung Berdasarkan Data Ekokardiografi/i,
       ),
     ).toBeInTheDocument();
-    expect(screen.getAllByText(/penelitian dan pendidikan/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/penelitian akademik dan pendidikan/i).length).toBeGreaterThan(0);
     expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("id");
   });
 
@@ -58,13 +58,13 @@ describe("FENOTIPE Research Platform — Bilingual UI & Scientific Integration",
 
     const navLabels = [
       "Scientific Framework",
-      "Research Dataset",
+      "Dataset & Population",
       "Methodology",
       "Research Findings",
-      "Interactive Research Lab",
-      "Integrated Synthesis",
-      "Validation & Reproducibility",
-      "Research Library",
+      "Interactive Demonstration",
+      "Synthesis & Novelty",
+      "Validation & Provenance",
+      "Research References",
       "Overview",
     ];
 
@@ -75,28 +75,33 @@ describe("FENOTIPE Research Platform — Bilingual UI & Scientific Integration",
     }
   });
 
-  it("executes live synthetic evaluation in Interactive Research Lab and enforces Case 6 Study 3 ineligibility", () => {
+  it("executes live synthetic evaluation in Interactive Demonstration and enforces Case 6 Study 3 complete-case safeguard", () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: /Primary Research Navigation/i });
-    fireEvent.click(within(nav).getByRole("button", { name: /Interactive Research Lab/i }));
+    fireEvent.click(within(nav).getByRole("button", { name: /Interactive Demonstration/i }));
 
     const case6Btn = screen.getByRole("button", { name: /SYN-06/i });
     fireEvent.click(case6Btn);
-    expect(screen.getAllByText(/Ineligible|Complete-case requirement not met/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/INCOMPLETE PARAMETERS|Complete-Case Requirement Active/i).length).toBeGreaterThan(0);
   });
 
-  it("filters the 95 verified Vancouver references in Research Library", () => {
+  it("renders Research Component Alignment Matrix (12 dimensions) and Research References without Verification Tier badges", () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: /Primary Research Navigation/i });
-    fireEvent.click(within(nav).getByRole("button", { name: /Research Library/i }));
 
-    const searchInput = screen.getByRole("searchbox", { name: /Search references/i });
+    fireEvent.click(within(nav).getByRole("button", { name: /Synthesis & Novelty/i }));
+    expect(screen.getByText(/Research Component Alignment Matrix \(12 Dimensions\)/i)).toBeInTheDocument();
+
+    fireEvent.click(within(nav).getByRole("button", { name: /Research References/i }));
+    expect(screen.queryByText(/FULL_TEXT_VERIFIED|ABSTRACT_VERIFIED|METADATA_DOI_VERIFIED|Verification Tier/i)).not.toBeInTheDocument();
+
+    const searchInput = screen.getByRole("searchbox", { name: /Search research references/i });
     fireEvent.change(searchInput, { target: { value: "Lang" } });
     expect(screen.getAllByText(/Lang/i).length).toBeGreaterThan(0);
   });
 });
 
-describe("FENOTIPE Unified Landing Page & Global Navigation (v0.3.0)", () => {
+describe("FENOTIPE Unified Landing Page & Global Navigation (v0.4.0)", () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.location.hash = "";
@@ -130,7 +135,7 @@ describe("FENOTIPE Unified Landing Page & Global Navigation (v0.3.0)", () => {
     expect(screen.getAllByText(/Public Synthetic/i).length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/Research Platform preview/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Research Workstation preview/i)).toBeInTheDocument();
-    expect(screen.getByText(/Shared Full-Precision Scientific Inference Engine/i)).toBeInTheDocument();
+    expect(screen.getByText(/One Shared Scientific Computation Core/i)).toBeInTheDocument();
     expect(screen.queryByText(/Bilingual Research Abstract/i)).not.toBeInTheDocument();
   });
 
@@ -138,7 +143,7 @@ describe("FENOTIPE Unified Landing Page & Global Navigation (v0.3.0)", () => {
     const { unmount } = render(<LandingApp />);
     fireEvent.click(screen.getByRole("button", { name: "ID" }));
     expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe("id");
-    expect(screen.getByText(/Dua Aplikasi Saling Melengkapi/i)).toBeInTheDocument();
+    expect(screen.getByText(/Dua Aplikasi Akademik yang Saling Melengkapi/i)).toBeInTheDocument();
     unmount();
 
     const plat = render(<App />);
@@ -150,7 +155,7 @@ describe("FENOTIPE Unified Landing Page & Global Navigation (v0.3.0)", () => {
     const ws = render(<PublicWorkstationApp />);
     const wsNav = screen.getByRole("navigation", { name: /^Navigasi Global Riset FENOTIPE$/i });
     expect(within(wsNav).getByRole("link", { name: /Workstation Riset/i })).toHaveAttribute("aria-current", "page");
-    expect(screen.getAllByText(/MODE RISET SINTETIS PUBLIK/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/MODE DEMONSTRASI SINTETIS PUBLIK/i).length).toBeGreaterThan(0);
     ws.unmount();
   });
 });
@@ -166,7 +171,7 @@ describe("FENOTIPE Operational Public Synthetic Research Workstation (Compile-Ti
     expect(WORKSTATION_OPERATIONAL_STATUS).toBe(PUBLIC_SYNTHETIC_WORKSTATION_STATUS);
     expect(WORKSTATION_OPERATIONAL_STATUS).toBe("OPERATIONAL_PUBLIC_SYNTHETIC_ONLY");
     expect(WORKSTATION_FOUNDATION_METADATA.baselineVersion).toBe("FENOTIPE-LOCKED-v3.0-2026-12-26");
-    expect(WORKSTATION_FOUNDATION_METADATA.releaseVersion).toBe("0.3.1-release-candidate");
+    expect(WORKSTATION_FOUNDATION_METADATA.releaseVersion).toBe("0.4.0-academic-refinement");
     expect(WORKSTATION_MODULES.length).toBe(11);
 
     render(<PublicWorkstationApp />);
@@ -186,65 +191,62 @@ describe("FENOTIPE Operational Public Synthetic Research Workstation (Compile-Ti
     const modButtons = within(wsNav).getAllByRole("button");
     expect(modButtons.length).toBe(9);
 
-    // Click every single public module button (M01 -> M02 -> M03 -> M04 -> M05 -> M06 -> M07 -> M09 -> M11)
     for (const btn of modButtons) {
       fireEvent.click(btn);
       expect(btn).toHaveAttribute("aria-current", "page");
     }
 
-    // Load SYN-06 via M01 Dashboard synthetic case loader (incomplete boundary case -> Study 3 ineligible)
+    // Load SYN-06 via M01 Dashboard synthetic case loader (incomplete boundary case -> Study 3 incomplete)
     fireEvent.click(within(wsNav).getByRole("button", { name: /M01/i }));
     fireEvent.click(screen.getByRole("button", { name: /SYN-06/i }));
     fireEvent.click(within(wsNav).getByRole("button", { name: /M06/i }));
-    expect(screen.getAllByText(/INELIGIBLE|Complete-Case Requirement/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/INCOMPLETE|Strict Complete-Case Requirement/i).length).toBeGreaterThan(0);
 
-    // Check M05 explicit B0_Global aggregate disclosure (never fabricating individual B0 probability)
+    // Check M05 explicit global-index aggregate benchmark disclosure (never fabricating individual global probability)
     fireEvent.click(within(wsNav).getByRole("button", { name: /M05/i }));
     expect(screen.getAllByText(/0\.7539/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/0\.8863/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/unavailable|not included|not fabricated/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/never approximated|no separate individual-level/i).length).toBeGreaterThan(0);
 
     // Check M07 Equal-WMSI SYN-02 vs SYN-03 comparison
     fireEvent.click(within(wsNav).getByRole("button", { name: /M07/i }));
     expect(screen.getAllByText(/SYN-02/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/SYN-03/i).length).toBeGreaterThan(0);
 
-    // Return to M01 Dashboard, Clear all inputs -> Study 1/2/3 ineligible, then reselect SYN-03 -> all 3 eligible
+    // Return to M01 Dashboard, Clear all inputs -> Study 1/2/3 not eligible/incomplete, then reselect SYN-03 -> all 3 active
     fireEvent.click(within(wsNav).getByRole("button", { name: /M01/i }));
     fireEvent.click(screen.getByRole("button", { name: /Clear/i }));
-    expect(screen.getAllByText(/Ineligible/i).length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText(/Not Eligible|Incomplete/i).length).toBeGreaterThanOrEqual(3);
     fireEvent.click(screen.getAllByRole("button", { name: /SYN-03/i })[0]);
-    expect(screen.queryAllByText(/Ineligible/i).length).toBe(0);
+    expect(screen.queryAllByText(/Not Eligible/i).length).toBe(0);
     expect(screen.getAllByText(/38\.4%|38\.35%/).length).toBeGreaterThan(0);
   });
 
-  it("generates exact-reproducibility local A4 PDF, OWASP-sanitized CSV, and full-precision JSON reports without external APIs", () => {
+  it("generates exact-reproducibility bilingual (EN & ID) A4 PDF, OWASP-sanitized CSV, and full-precision JSON reports without external APIs", () => {
     const adapter = createWorkstationEngineAdapter();
     const syn03 = syntheticCases.find((c) => c.id === "SYN-03")!;
     const evalRes = adapter.evaluateSingleExamination(syn03.input as never);
 
-    const ctx = {
+    const ctxEn = {
       examOrCaseId: syn03.id,
-      caseLabel: syn03.titleEn,
+      caseLabel: syn03.labelEn,
       operatingMode: "public_synthetic" as const,
       locale: "en" as const,
-      generatedUtc: "2026-12-27T17:00:00.000Z",
+      generatedUtc: "2026-12-30T13:00:00.000Z",
       observedBiplaneComparatorPct: 41.5,
       input: syn03.input as never,
       assessment: evalRes,
     };
 
-    const jsonText = generateResearchReportJson(ctx);
+    const jsonText = generateResearchReportJson(ctxEn);
     const parsed = JSON.parse(jsonText);
     expect(parsed.baseline_version).toBe("FENOTIPE-LOCKED-v3.0-2026-12-26");
-    expect(parsed.release_version).toBe("0.3.1-release-candidate");
+    expect(parsed.release_version).toBe("0.4.0-academic-refinement");
     expect(parsed.computed_assessment.study1.calibratedLvefPct).toBe(evalRes.study1.calibratedLvefPct);
     expect(parsed.computed_assessment.study2.probMrGe3).toBe(evalRes.study2.probMrGe3);
-    expect(parsed.computed_assessment.study3.scores.F1_LV_Systolic_Regional_Burden).toBe(
-      evalRes.study3.scores?.F1_LV_Systolic_Regional_Burden,
-    );
+    expect(parsed.computed_assessment.study3.scores.F1).toBe(evalRes.study3.scores?.F1);
 
-    const csvText = generateResearchReportCsv(ctx);
+    const csvText = generateResearchReportCsv(ctxEn);
     expect(csvText).toContain("FENOTIPE-LOCKED-v3.0-2026-12-26");
     expect(csvText).toContain("c1_calibrated_lvef_pct");
     expect(csvText).toContain(String(evalRes.study1.calibratedLvefPct));
@@ -256,11 +258,18 @@ describe("FENOTIPE Operational Public Synthetic Research Workstation (Compile-Ti
     expect(sanitizeCsvCell("-42.5")).toBe("-42.5");
     expect(sanitizeCsvCell("-CMD()")).toBe("'-CMD()");
 
-    const pdfBytes = generateResearchReportPdf(ctx);
-    const pdfHeader = new TextDecoder("latin1").decode(pdfBytes.slice(0, 12));
-    const pdfTrailer = new TextDecoder("latin1").decode(pdfBytes.slice(-32));
-    expect(pdfHeader.startsWith("%PDF-1.4")).toBe(true);
-    expect(pdfTrailer).toContain("%%EOF");
-    expect(pdfBytes.length).toBeGreaterThan(2500);
+    const pdfEn = generateResearchReportPdf(ctxEn);
+    const pdfEnText = new TextDecoder("latin1").decode(pdfEn);
+    expect(pdfEnText.startsWith("%PDF-1.4")).toBe(true);
+    expect(pdfEnText.slice(-32)).toContain("%%EOF");
+    expect(pdfEnText).toContain("COMPUTATIONAL RESEARCH SUMMARY REPORT");
+    expect(pdfEn.length).toBeGreaterThan(2500);
+
+    const pdfId = generateResearchReportPdf({ ...ctxEn, locale: "id", caseLabel: syn03.labelId });
+    const pdfIdText = new TextDecoder("latin1").decode(pdfId);
+    expect(pdfIdText.startsWith("%PDF-1.4")).toBe(true);
+    expect(pdfIdText.slice(-32)).toContain("%%EOF");
+    expect(pdfIdText).toContain("LAPORAN RINGKASAN PENELITIAN KOMPUTASIONAL");
+    expect(pdfId.length).toBeGreaterThan(2500);
   });
 });

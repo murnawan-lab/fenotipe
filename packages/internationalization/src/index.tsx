@@ -108,6 +108,15 @@ export function getEcosystemUrls(rawBasePath?: string) {
   } as const;
 }
 
+export function useDocumentTitle(enTitle: string, idTitle: string) {
+  const { locale } = useI18n();
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.title = locale === "id" ? idTitle : enTitle;
+    }
+  }, [locale, enTitle, idTitle]);
+}
+
 export const GLOBAL_NAV_LABELS = {
   home: { en: "Home", id: "Beranda" },
   platform: { en: "Research Platform", id: "Platform Riset" },
@@ -117,16 +126,17 @@ export const GLOBAL_NAV_LABELS = {
 export const NAV_LABELS = {
   overview: { en: "Overview", id: "Ringkasan" },
   framework: { en: "Scientific Framework", id: "Kerangka Ilmiah" },
-  dataset: { en: "Research Dataset", id: "Basis Data Penelitian" },
-  methodology: { en: "Methodology", id: "Metodologi" },
+  dataset: { en: "Dataset & Population", id: "Data & Populasi" },
+  methodology: { en: "Research Methodology", id: "Metodologi Penelitian" },
   findings: { en: "Research Findings", id: "Hasil Penelitian" },
-  lab: { en: "Interactive Research Lab", id: "Laboratorium Riset Interaktif" },
-  synthesis: { en: "Integrated Synthesis", id: "Sintesis Terpadu" },
-  validation: { en: "Validation & Reproducibility", id: "Validasi & Reproduksibilitas" },
-  library: { en: "Research Library", id: "Pustaka & Dokumentasi" },
+  lab: { en: "Interactive Demonstration", id: "Demonstrasi Interaktif" },
+  synthesis: { en: "Synthesis & Novelty", id: "Sintesis & Kebaruan" },
+  validation: { en: "Validation & Provenance", id: "Validasi & Provenans" },
+  library: { en: "Research References", id: "Daftar Pustaka" },
 } as const;
 
 export const RESEARCH_USE_BANNER_TEXT = {
-  en: "For research and educational use only. Not intended for clinical diagnosis, treatment decisions, or replacement of standard echocardiographic assessment.",
-  id: "Hanya untuk tujuan penelitian dan pendidikan. Tidak dimaksudkan untuk diagnosis klinis, keputusan terapi, atau pengganti pemeriksaan ekokardiografi standar.",
+  en: "For academic research and educational use only. Not intended for clinical diagnosis, treatment decisions, or replacement of standard echocardiographic assessment.",
+  id: "Hanya untuk tujuan penelitian akademik dan pendidikan. Tidak dimaksudkan untuk diagnosis klinis, keputusan terapi, atau pengganti pemeriksaan ekokardiografi standar.",
 } as const;
+

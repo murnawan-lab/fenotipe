@@ -5,6 +5,7 @@ import {
   I18nProvider,
   RESEARCH_USE_BANNER_TEXT,
   getEcosystemUrls,
+  useDocumentTitle,
   useI18n,
 } from "@fenotipe/internationalization";
 import { RESEARCH_IDENTITY } from "@fenotipe/research-evidence";
@@ -49,6 +50,11 @@ function PublicWorkstationShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const urls = getEcosystemUrls(import.meta.env.BASE_URL);
 
+  useDocumentTitle(
+    "FENOTIPE Research Workstation — Synthetic Demonstration",
+    "FENOTIPE Research Workstation — Demonstrasi Sintetis",
+  );
+
   useEffect(() => {
     const sync = () => ws.setActiveModule(parsePublicWsHash());
     sync();
@@ -71,7 +77,7 @@ function PublicWorkstationShell() {
         urls={urls}
         locale={locale}
         onLocaleChange={setLocale}
-        baselineVersion={RESEARCH_IDENTITY.baselineVersion}
+        academicBadge={locale === "id" ? RESEARCH_IDENTITY.academicTagId : RESEARCH_IDENTITY.academicTagEn}
         brandSubtitle={t(
           "Faculty of Medicine · Universitas Syiah Kuala",
           "Fakultas Kedokteran · Universitas Syiah Kuala",
@@ -92,16 +98,16 @@ function PublicWorkstationShell() {
       />
 
       <div className="fn-ws-mode-banner fn-ws-mode-public" role="status">
-        <strong>{t("PUBLIC SYNTHETIC RESEARCH MODE", "MODE RISET SINTETIS PUBLIK")}</strong> —{" "}
+        <strong>{t("PUBLIC SYNTHETIC RESEARCH MODE", "MODE DEMONSTRASI SINTETIS PUBLIK")}:</strong>{" "}
         {t(
-          "Approved synthetic cases & parameter exploration only. Zero patient-record uploads, zero persistent examination storage, zero external network transmission.",
-          "Hanya kasus sintetis resmi & eksplorasi parameter. Nol unggahan data pasien, nol penyimpanan pemeriksaan persisten, nol transmisi jaringan eksternal.",
+          "Approved fictional synthetic cases and interactive parameter exploration only. Zero patient-record uploads, zero persistent examination storage, and zero external data transmission.",
+          "Hanya untuk kasus sintetis fiktif dan eksplorasi parameter interaktif. Nol unggahan data pasien, nol penyimpanan pemeriksaan persisten, dan nol transmisi data eksternal.",
         )}
       </div>
 
       <div className="fn-shell">
-        <nav className={`fn-sidebar ${mobileMenuOpen ? "open" : ""}`} aria-label="Workstation Module Navigation">
-          <div className="fn-nav-group-label">{t("Synthetic Workstation Modules", "Modul Workstation Sintetis")}</div>
+        <nav className={`fn-sidebar ${mobileMenuOpen ? "open" : ""}`} aria-label={t("Workstation Module Navigation", "Navigasi Modul Workstation")}>
+          <div className="fn-nav-group-label">{t("Workstation Modules", "Modul Workstation")}</div>
           <ul className="fn-nav-list">
             {PUBLIC_MODULES.map((m) => (
               <li key={m.id}>
@@ -119,16 +125,13 @@ function PublicWorkstationShell() {
           </ul>
 
           <div className="fn-sidebar-meta">
-            <StatusBadge status="info" text={t("Public Synthetic Build", "Build Sintetis Publik")} />
+            <StatusBadge status="info" text={t("Public Synthetic Edition", "Edisi Sintetis Publik")} />
             <div style={{ marginTop: 8 }}>
-              <strong>{t("Excluded by Compile Boundary:", "Dikecualikan di Waktu Kompilasi:")}</strong>
+              <strong>{t("Reserved for Offline Institutional Edition:", "Khusus Edisi Institusional Luring:")}</strong>
               <br />
               M08 ({t("Local Batch & Longitudinal", "Batch & Longitudinal Lokal")})
               <br />
-              M10 ({t("Restricted Adjudication", "Ajudikasi Terbatas")})
-              <br />
-              <br />
-              <code>{RELEASE_VERSION}</code>
+              M10 ({t("Blinded Clinical Adjudication", "Adjudikasi Klinis Tersamar")})
             </div>
           </div>
         </nav>
@@ -149,7 +152,6 @@ function PublicWorkstationShell() {
       <GlobalFooter
         promovendus={RESEARCH_IDENTITY.promovendus}
         affiliation={`${locale === "id" ? RESEARCH_IDENTITY.departmentId : RESEARCH_IDENTITY.departmentEn}, ${RESEARCH_IDENTITY.location}`}
-        baselineVersion={`${RESEARCH_IDENTITY.baselineVersion} · ${RELEASE_VERSION}`}
         researchUseBanner={RESEARCH_USE_BANNER_TEXT[locale]}
       />
     </div>
