@@ -1,0 +1,22 @@
+{
+  "name": "@fenotipe/research-workstation",
+  "version": "0.3.1-release-candidate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:local": "tsc --noEmit && vite build --config vite.local.config.ts"
+  },
+  "dependencies": {
+    "@fenotipe/data-schema": "workspace:*",
+    "@fenotipe/internationalization": "workspace:*",
+    "@fenotipe/research-evidence": "workspace:*",
+    "@fenotipe/scientific-engine": "workspace:*",
+    "@fenotipe/ui": "workspace:*",
+    "@fenotipe/visualization": "workspace:*",
+    "katex": "^0.16.11",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

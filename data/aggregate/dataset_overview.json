@@ -1,0 +1,313 @@
+{
+  "source_archive": "Hospital Echocardiography Database (RSUDZA, Banda Aceh; 16 Aug 2019 \u2013 9 Sep 2026)",
+  "source_tables": 19,
+  "source_columns": 367,
+  "total_examinations": 13745,
+  "valid_dates": 13732,
+  "invalid_dates": 13,
+  "total_patient_entities": 11596,
+  "linkage_tiers_examinations": {
+    "TIER1_STRICT_VERIFIED": 12408,
+    "TIER2_SINGLE_FIELD_TYPO": 738,
+    "TIER3_EXCLUDED_CONFLICT_OR_UNLINKED": 599
+  },
+  "linkage_tiers_entities": {
+    "TIER1_STRICT_VERIFIED": 10852,
+    "TIER3_EXCLUDED_CONFLICT_OR_UNLINKED": 455,
+    "TIER2_SINGLE_FIELD_TYPO": 289
+  },
+  "multi_exam_entities": 1580,
+  "patient_entity_disclosure": "The 11,596 total patient entities comprise confirmed medical-record-linked entities (Tier 1) plus provisional name/fallback entities (Tier 2) and unlinked single-record entities lacking reliable identifiers (Tier 3). They must NOT be described as 11,596 confirmed unique linked patients.",
+  "annual_volume": [
+    {
+      "year": 2019,
+      "count": 1309
+    },
+    {
+      "year": 2020,
+      "count": 1366
+    },
+    {
+      "year": 2021,
+      "count": 736
+    },
+    {
+      "year": 2022,
+      "count": 1253
+    },
+    {
+      "year": 2023,
+      "count": 1429
+    },
+    {
+      "year": 2024,
+      "count": 3272
+    },
+    {
+      "year": 2025,
+      "count": 2369
+    },
+    {
+      "year": 2026,
+      "count": 1998
+    }
+  ],
+  "wmsi_completeness_bands": {
+    "17_complete": 11896,
+    "0_none": 1609,
+    "12_to_16_partial": 200,
+    "1_to_11_insufficient": 40
+  },
+  "valve_documentation": [
+    {
+      "valve": "MR",
+      "label_en": "Mitral Regurgitation (MR)",
+      "label_id": "Regurgitasi Mitral (MR)",
+      "total": 13745,
+      "known_total": 13385,
+      "known_pct": 97.38,
+      "explicit_absent": 8874,
+      "documented_grade": 4511,
+      "unspecified": 296,
+      "blank": 14,
+      "present_ungraded": 14,
+      "conflict": 36,
+      "strict_missing_total": 360,
+      "strict_missing_pct": 2.62
+    },
+    {
+      "valve": "TR",
+      "label_en": "Tricuspid Regurgitation (TR)",
+      "label_id": "Regurgitasi Trikuspid (TR)",
+      "total": 13745,
+      "known_total": 13619,
+      "known_pct": 99.08,
+      "explicit_absent": 9850,
+      "documented_grade": 3769,
+      "unspecified": 42,
+      "blank": 10,
+      "present_ungraded": 27,
+      "conflict": 47,
+      "strict_missing_total": 126,
+      "strict_missing_pct": 0.92
+    },
+    {
+      "valve": "PR",
+      "label_en": "Pulmonary Regurgitation (PR)",
+      "label_id": "Regurgitasi Pulmonal (PR)",
+      "total": 13745,
+      "known_total": 13520,
+      "known_pct": 98.36,
+      "explicit_absent": 11354,
+      "documented_grade": 2166,
+      "unspecified": 188,
+      "blank": 9,
+      "present_ungraded": 7,
+      "conflict": 21,
+      "strict_missing_total": 225,
+      "strict_missing_pct": 1.64
+    },
+    {
+      "valve": "MS",
+      "label_en": "Mitral Stenosis (MS)",
+      "label_id": "Stenosis Mitral (MS)",
+      "total": 13745,
+      "known_total": 9194,
+      "known_pct": 66.89,
+      "explicit_absent": 8896,
+      "documented_grade": 298,
+      "unspecified": 4528,
+      "blank": 15,
+      "present_ungraded": 6,
+      "conflict": 2,
+      "strict_missing_total": 4551,
+      "strict_missing_pct": 33.11
+    },
+    {
+      "valve": "AR",
+      "label_en": "Aortic Regurgitation (AR)",
+      "label_id": "Regurgitasi Aorta (AR)",
+      "total": 13745,
+      "known_total": 5300,
+      "known_pct": 38.56,
+      "explicit_absent": 3274,
+      "documented_grade": 2026,
+      "unspecified": 8411,
+      "blank": 10,
+      "present_ungraded": 15,
+      "conflict": 9,
+      "strict_missing_total": 8445,
+      "strict_missing_pct": 61.44
+    },
+    {
+      "valve": "AS",
+      "label_en": "Aortic Stenosis (AS)",
+      "label_id": "Stenosis Aorta (AS)",
+      "total": 13745,
+      "known_total": 3470,
+      "known_pct": 25.25,
+      "explicit_absent": 3318,
+      "documented_grade": 152,
+      "unspecified": 10255,
+      "blank": 10,
+      "present_ungraded": 8,
+      "conflict": 2,
+      "strict_missing_total": 10275,
+      "strict_missing_pct": 74.75
+    }
+  ],
+  "cohort_overlap": {
+    "c1_total": 3793,
+    "c2_total": 8732,
+    "c3_total": 7061,
+    "union_total": 9481,
+    "only_c1": 627,
+    "only_c2": 1280,
+    "only_c3": 89,
+    "c1_and_c2_only": 513,
+    "c1_and_c3_only": 33,
+    "c2_and_c3_only": 4319,
+    "all_three": 2620
+  },
+  "variable_completeness": [
+    {
+      "variable": "lvef_teich_pct_clean",
+      "label": "LVEF Teichholz (%)",
+      "available_n": 12009,
+      "missing_n": 1736,
+      "available_pct": 87.37
+    },
+    {
+      "variable": "lvef_biplane_pct_clean",
+      "label": "LVEF Biplane Simpson (%)",
+      "available_n": 4430,
+      "missing_n": 9315,
+      "available_pct": 32.23
+    },
+    {
+      "variable": "wmsi_17seg",
+      "label": "WMSI 17 Segments (M>=12)",
+      "available_n": 12096,
+      "missing_n": 1649,
+      "available_pct": 88.0
+    },
+    {
+      "variable": "lvidd_mm_clean",
+      "label": "LVIDd (mm)",
+      "available_n": 12008,
+      "missing_n": 1737,
+      "available_pct": 87.36
+    },
+    {
+      "variable": "lvids_mm_clean",
+      "label": "LVIDs (mm)",
+      "available_n": 12003,
+      "missing_n": 1742,
+      "available_pct": 87.33
+    },
+    {
+      "variable": "ivsd_mm_clean",
+      "label": "IVSd (mm)",
+      "available_n": 11997,
+      "missing_n": 1748,
+      "available_pct": 87.28
+    },
+    {
+      "variable": "lvpwd_mm_clean",
+      "label": "LVPWd (mm)",
+      "available_n": 11979,
+      "missing_n": 1766,
+      "available_pct": 87.15
+    },
+    {
+      "variable": "lvmi_g_m2_clean",
+      "label": "LVMI (g/m\u00b2)",
+      "available_n": 11395,
+      "missing_n": 2350,
+      "available_pct": 82.9
+    },
+    {
+      "variable": "rwt_clean",
+      "label": "RWT (ratio)",
+      "available_n": 11524,
+      "missing_n": 2221,
+      "available_pct": 83.84
+    },
+    {
+      "variable": "la_dim_mm_clean",
+      "label": "LA Dimension (mm)",
+      "available_n": 11425,
+      "missing_n": 2320,
+      "available_pct": 83.12
+    },
+    {
+      "variable": "la_ao_ratio_clean",
+      "label": "LA/Ao Ratio",
+      "available_n": 11313,
+      "missing_n": 2432,
+      "available_pct": 82.31
+    },
+    {
+      "variable": "e_a_ratio",
+      "label": "Mitral E/A Ratio",
+      "available_n": 9513,
+      "missing_n": 4232,
+      "available_pct": 69.21
+    },
+    {
+      "variable": "e_e_prime_ratio",
+      "label": "E/e' Ratio",
+      "available_n": 9547,
+      "missing_n": 4198,
+      "available_pct": 69.46
+    },
+    {
+      "variable": "dt_ms",
+      "label": "Deceleration Time (ms)",
+      "available_n": 9629,
+      "missing_n": 4116,
+      "available_pct": 70.05
+    },
+    {
+      "variable": "tapse_cm_clean",
+      "label": "TAPSE (cm)",
+      "available_n": 11821,
+      "missing_n": 1924,
+      "available_pct": 86.0
+    },
+    {
+      "variable": "rv_dim_mm_clean",
+      "label": "RV Basal Dimension (mm)",
+      "available_n": 9576,
+      "missing_n": 4169,
+      "available_pct": 69.67
+    },
+    {
+      "variable": "mr_severity_ord",
+      "label": "MR Severity (strict)",
+      "available_n": 13385,
+      "missing_n": 360,
+      "available_pct": 97.38
+    },
+    {
+      "variable": "tr_severity_ord",
+      "label": "TR Severity (strict)",
+      "available_n": 13619,
+      "missing_n": 126,
+      "available_pct": 99.08
+    }
+  ],
+  "cohort_overlap_patient_level": {
+    "c1_patients": 3480,
+    "c2_patients": 8732,
+    "c3_patients": 7061,
+    "union_patients": 9015,
+    "only_c1": 161,
+    "only_c2": 1204,
+    "only_c3": 86,
+    "c1_and_c2_only": 589,
+    "c1_and_c3_only": 36,
+    "c2_and_c3_only": 4245,
+    "all_three": 2694
+  }
+}

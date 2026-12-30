@@ -1,0 +1,552 @@
+{
+  "metrics": {
+    "generated_utc": "2026-12-26T07:29:19Z",
+    "cohorts": {
+      "primary_vars14_n": 7061,
+      "dev": 4533,
+      "eval": 2528,
+      "sens_vars16_strict_n": 976,
+      "sens_vars12_novalve_n": 7163
+    },
+    "k_comparison_dev": [
+      {
+        "k": 3,
+        "pca_eig_k": 1.2673,
+        "horn_p95_k": 1.0776,
+        "above_horn_p95": 1,
+        "fa_aic": 150866.7,
+        "fa_bic": 151206.9,
+        "dev_boot50_phi_mean": 0.9454,
+        "dev_boot50_phi_min_worst": 0.554,
+        "dev_internal_temp_phi_min": 0.5579,
+        "eval_2025_26_phi_min": 0.99,
+        "eval_2025_26_phi_by_factor": "[0.9986, 0.9966, 0.99]"
+      },
+      {
+        "k": 4,
+        "pca_eig_k": 1.1618,
+        "horn_p95_k": 1.0594,
+        "above_horn_p95": 1,
+        "fa_aic": 148126.6,
+        "fa_bic": 148537.5,
+        "dev_boot50_phi_mean": 0.9981,
+        "dev_boot50_phi_min_worst": 0.9771,
+        "dev_internal_temp_phi_min": 0.9837,
+        "eval_2025_26_phi_min": 0.9872,
+        "eval_2025_26_phi_by_factor": "[0.9985, 0.9964, 0.9931, 0.9872]"
+      },
+      {
+        "k": 5,
+        "pca_eig_k": 0.9035,
+        "horn_p95_k": 1.0454,
+        "above_horn_p95": 0,
+        "fa_aic": 147661.9,
+        "fa_bic": 148137.0,
+        "dev_boot50_phi_mean": 0.9538,
+        "dev_boot50_phi_min_worst": 0.0936,
+        "dev_internal_temp_phi_min": 0.0929,
+        "eval_2025_26_phi_min": 0.3215,
+        "eval_2025_26_phi_by_factor": "[0.9956, 0.9955, 0.985, 0.8623, 0.3215]"
+      }
+    ],
+    "congruence_vars14_vs_vars16_overlap": [
+      0.9699,
+      0.9702,
+      0.9735,
+      0.6907
+    ],
+    "congruence_vars14_vs_vars12_overlap": [
+      0.9996,
+      0.9999,
+      0.998,
+      0.9434
+    ],
+    "hopkins_gaussian_null": {
+      "mean": 0.6013,
+      "sd": 0.0053
+    },
+    "hopkins_uniform_naive": {
+      "mean": 0.8408,
+      "sd": 0.0042
+    },
+    "clustering_k2_diagnostic": {
+      "silhouette": 0.3717,
+      "ari_km_vs_gmm": 0.5893,
+      "interpretation": "Weak-to-moderate separation consistent with a continuous gradient under the examined feature scaling; does NOT definitively disprove existence of natural subtypes under alternative modalities or features."
+    },
+    "scoring_reconciliation": {
+      "sklearn_exact_max_diff": 1.199040866595169e-14,
+      "corr_sklearn_vs_thomson_R": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "max_diff_sklearn_vs_thomson_R": 0.0
+    },
+    "reload_max_diff": 0.0
+  },
+  "loadings_and_weights": [
+    {
+      "variable": "lvef_primary_pct",
+      "varimax_F1_Systolic_RWMA": "-0.8152",
+      "varimax_F2_LV_Dilation_Mass": "-0.2667",
+      "varimax_F3_Concentric_Remodeling": "0.1726",
+      "varimax_F4_Valve_FillingPressure": "-0.1241",
+      "promax_F1_Systolic_RWMA": "-0.7971",
+      "promax_F2_LV_Dilation_Mass": "-0.1002",
+      "promax_F3_Concentric_Remodeling": "0.0581",
+      "promax_F4_Valve_FillingPressure": "-0.0076",
+      "communality_h2": "0.7808",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "-0.1277",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "0.0405",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "-0.0159",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "0.0333"
+    },
+    {
+      "variable": "wmsi_17seg",
+      "varimax_F1_Systolic_RWMA": "0.9392",
+      "varimax_F2_LV_Dilation_Mass": "0.2033",
+      "varimax_F3_Concentric_Remodeling": "-0.1131",
+      "varimax_F4_Valve_FillingPressure": "0.1539",
+      "promax_F1_Systolic_RWMA": "0.9696",
+      "promax_F2_LV_Dilation_Mass": "-0.0033",
+      "promax_F3_Concentric_Remodeling": "0.0164",
+      "promax_F4_Valve_FillingPressure": "0.0283",
+      "communality_h2": "0.96",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "0.8782",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "-0.3445",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "0.1951",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "-0.1306"
+    },
+    {
+      "variable": "wmsi_spatial_dispersion_sd",
+      "varimax_F1_Systolic_RWMA": "0.7652",
+      "varimax_F2_LV_Dilation_Mass": "0.1627",
+      "varimax_F3_Concentric_Remodeling": "-0.0899",
+      "varimax_F4_Valve_FillingPressure": "0.0156",
+      "promax_F1_Systolic_RWMA": "0.8519",
+      "promax_F2_LV_Dilation_Mass": "0.0174",
+      "promax_F3_Concentric_Remodeling": "0.014",
+      "promax_F4_Valve_FillingPressure": "-0.1185",
+      "communality_h2": "0.6203",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "0.0961",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "-0.0283",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "0.0226",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "-0.1243"
+    },
+    {
+      "variable": "wmsi_pm_posteromedial",
+      "varimax_F1_Systolic_RWMA": "0.8232",
+      "varimax_F2_LV_Dilation_Mass": "0.1747",
+      "varimax_F3_Concentric_Remodeling": "-0.0915",
+      "varimax_F4_Valve_FillingPressure": "0.148",
+      "promax_F1_Systolic_RWMA": "0.8456",
+      "promax_F2_LV_Dilation_Mass": "-0.0093",
+      "promax_F3_Concentric_Remodeling": "0.0225",
+      "promax_F4_Valve_FillingPressure": "0.0419",
+      "communality_h2": "0.7384",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "0.1149",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "-0.0456",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "0.0282",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "0.0015"
+    },
+    {
+      "variable": "lvidd_mm_clean",
+      "varimax_F1_Systolic_RWMA": "0.4202",
+      "varimax_F2_LV_Dilation_Mass": "0.7272",
+      "varimax_F3_Concentric_Remodeling": "-0.5209",
+      "varimax_F4_Valve_FillingPressure": "0.0469",
+      "promax_F1_Systolic_RWMA": "0.1082",
+      "promax_F2_LV_Dilation_Mass": "0.7195",
+      "promax_F3_Concentric_Remodeling": "-0.4443",
+      "promax_F4_Valve_FillingPressure": "-0.0491",
+      "communality_h2": "0.979",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "-0.2109",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "0.9119",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "-0.628",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "-0.2485"
+    },
+    {
+      "variable": "lvmi_g_m2_clean",
+      "varimax_F1_Systolic_RWMA": "0.2856",
+      "varimax_F2_LV_Dilation_Mass": "0.8261",
+      "varimax_F3_Concentric_Remodeling": "0.1494",
+      "varimax_F4_Valve_FillingPressure": "0.0803",
+      "promax_F1_Systolic_RWMA": "0.0359",
+      "promax_F2_LV_Dilation_Mass": "0.9037",
+      "promax_F3_Concentric_Remodeling": "0.2645",
+      "promax_F4_Valve_FillingPressure": "0.0147",
+      "communality_h2": "0.7927",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "-0.0423",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "0.3871",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "0.3949",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "0.018"
+    },
+    {
+      "variable": "rwt_clean",
+      "varimax_F1_Systolic_RWMA": "-0.1725",
+      "varimax_F2_LV_Dilation_Mass": "-0.015",
+      "varimax_F3_Concentric_Remodeling": "0.8765",
+      "varimax_F4_Valve_FillingPressure": "-0.0266",
+      "promax_F1_Systolic_RWMA": "0.0014",
+      "promax_F2_LV_Dilation_Mass": "0.0854",
+      "promax_F3_Concentric_Remodeling": "0.9144",
+      "promax_F4_Valve_FillingPressure": "-0.0007",
+      "communality_h2": "0.7989",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "0.0157",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "0.3318",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "0.5739",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "-0.0755"
+    },
+    {
+      "variable": "la_dim_mm_clean",
+      "varimax_F1_Systolic_RWMA": "0.1758",
+      "varimax_F2_LV_Dilation_Mass": "0.4095",
+      "varimax_F3_Concentric_Remodeling": "-0.0753",
+      "varimax_F4_Valve_FillingPressure": "0.2681",
+      "promax_F1_Systolic_RWMA": "-0.0986",
+      "promax_F2_LV_Dilation_Mass": "0.3817",
+      "promax_F3_Concentric_Remodeling": "-0.0211",
+      "promax_F4_Valve_FillingPressure": "0.2955",
+      "communality_h2": "0.2761",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "-0.0282",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "0.0371",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "0.0227",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "0.1265"
+    },
+    {
+      "variable": "e_e_prime_ratio",
+      "varimax_F1_Systolic_RWMA": "0.3719",
+      "varimax_F2_LV_Dilation_Mass": "0.2529",
+      "varimax_F3_Concentric_Remodeling": "-0.0137",
+      "varimax_F4_Valve_FillingPressure": "0.5165",
+      "promax_F1_Systolic_RWMA": "0.0769",
+      "promax_F2_LV_Dilation_Mass": "0.1065",
+      "promax_F3_Concentric_Remodeling": "0.0603",
+      "promax_F4_Valve_FillingPressure": "0.5908",
+      "communality_h2": "0.4692",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "-0.0421",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "0.0196",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "0.0206",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "0.3287"
+    },
+    {
+      "variable": "e_a_ratio",
+      "varimax_F1_Systolic_RWMA": "0.2553",
+      "varimax_F2_LV_Dilation_Mass": "0.0817",
+      "varimax_F3_Concentric_Remodeling": "-0.1531",
+      "varimax_F4_Valve_FillingPressure": "0.4941",
+      "promax_F1_Systolic_RWMA": "-0.0219",
+      "promax_F2_LV_Dilation_Mass": "-0.0748",
+      "promax_F3_Concentric_Remodeling": "-0.1179",
+      "promax_F4_Valve_FillingPressure": "0.5897",
+      "communality_h2": "0.3394",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "-0.0372",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "-0.0191",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "-0.0321",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "0.2688"
+    },
+    {
+      "variable": "dt_ms",
+      "varimax_F1_Systolic_RWMA": "-0.1762",
+      "varimax_F2_LV_Dilation_Mass": "0.0463",
+      "varimax_F3_Concentric_Remodeling": "0.1241",
+      "varimax_F4_Valve_FillingPressure": "-0.2236",
+      "promax_F1_Systolic_RWMA": "-0.0832",
+      "promax_F2_LV_Dilation_Mass": "0.1486",
+      "promax_F3_Concentric_Remodeling": "0.1111",
+      "promax_F4_Valve_FillingPressure": "-0.2605",
+      "communality_h2": "0.0986",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "0.007",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "0.0211",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "0.0247",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "-0.0861"
+    },
+    {
+      "variable": "tapse_cm_clean",
+      "varimax_F1_Systolic_RWMA": "-0.3278",
+      "varimax_F2_LV_Dilation_Mass": "0.0202",
+      "varimax_F3_Concentric_Remodeling": "-0.0383",
+      "varimax_F4_Valve_FillingPressure": "-0.2156",
+      "promax_F1_Systolic_RWMA": "-0.3",
+      "promax_F2_LV_Dilation_Mass": "0.1376",
+      "promax_F3_Concentric_Remodeling": "-0.0839",
+      "promax_F4_Valve_FillingPressure": "-0.2237",
+      "communality_h2": "0.1558",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "-0.0048",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "0.0101",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "-0.0041",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "-0.0716"
+    },
+    {
+      "variable": "mr_severity_ord",
+      "varimax_F1_Systolic_RWMA": "0.3647",
+      "varimax_F2_LV_Dilation_Mass": "0.2462",
+      "varimax_F3_Concentric_Remodeling": "-0.0758",
+      "varimax_F4_Valve_FillingPressure": "0.4814",
+      "promax_F1_Systolic_RWMA": "0.0761",
+      "promax_F2_LV_Dilation_Mass": "0.1033",
+      "promax_F3_Concentric_Remodeling": "-0.0081",
+      "promax_F4_Valve_FillingPressure": "0.5468",
+      "communality_h2": "0.4311",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "-0.0366",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "0.0099",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "0.0047",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "0.2856"
+    },
+    {
+      "variable": "tr_severity_ord",
+      "varimax_F1_Systolic_RWMA": "0.1703",
+      "varimax_F2_LV_Dilation_Mass": "0.0144",
+      "varimax_F3_Concentric_Remodeling": "0.0253",
+      "varimax_F4_Valve_FillingPressure": "0.5107",
+      "promax_F1_Systolic_RWMA": "-0.0713",
+      "promax_F2_LV_Dilation_Mass": "-0.127",
+      "promax_F3_Concentric_Remodeling": "0.0571",
+      "promax_F4_Valve_FillingPressure": "0.6296",
+      "communality_h2": "0.2907",
+      "wt_sklearn_exact_F1_Systolic_RWMA": "-0.0376",
+      "wt_sklearn_exact_F2_LV_Dilation_Mass": "-0.0055",
+      "wt_sklearn_exact_F3_Concentric_Remodeling": "-0.0049",
+      "wt_sklearn_exact_F4_Valve_FillingPressure": "0.2636"
+    }
+  ],
+  "k3_k4_k5_stability": [
+    {
+      "k": "3",
+      "pca_eig_k": "1.2673",
+      "horn_p95_k": "1.0776",
+      "above_horn_p95": "1",
+      "fa_aic": "150866.7",
+      "fa_bic": "151206.9",
+      "dev_boot50_phi_mean": "0.9454",
+      "dev_boot50_phi_min_worst": "0.554",
+      "dev_internal_temp_phi_min": "0.5579",
+      "eval_2025_26_phi_min": "0.99",
+      "eval_2025_26_phi_by_factor": "[0.9986, 0.9966, 0.99]"
+    },
+    {
+      "k": "4",
+      "pca_eig_k": "1.1618",
+      "horn_p95_k": "1.0594",
+      "above_horn_p95": "1",
+      "fa_aic": "148126.6",
+      "fa_bic": "148537.5",
+      "dev_boot50_phi_mean": "0.9981",
+      "dev_boot50_phi_min_worst": "0.9771",
+      "dev_internal_temp_phi_min": "0.9837",
+      "eval_2025_26_phi_min": "0.9872",
+      "eval_2025_26_phi_by_factor": "[0.9985, 0.9964, 0.9931, 0.9872]"
+    },
+    {
+      "k": "5",
+      "pca_eig_k": "0.9035",
+      "horn_p95_k": "1.0454",
+      "above_horn_p95": "0",
+      "fa_aic": "147661.9",
+      "fa_bic": "148137.0",
+      "dev_boot50_phi_mean": "0.9538",
+      "dev_boot50_phi_min_worst": "0.0936",
+      "dev_internal_temp_phi_min": "0.0929",
+      "eval_2025_26_phi_min": "0.3215",
+      "eval_2025_26_phi_by_factor": "[0.9956, 0.9955, 0.985, 0.8623, 0.3215]"
+    }
+  ],
+  "leakfree_targets": [
+    {
+      "target": "dx_cad_acs",
+      "feature_set": "VARS_14",
+      "dev_events": "1800",
+      "eval_events": "1284",
+      "dev_cv_LVEF_WMSI_2": "0.6914",
+      "eval_LVEF_WMSI_2": "0.728",
+      "dev_cv_PCA_4": "0.7258",
+      "eval_PCA_4": "0.7464",
+      "dev_cv_Varimax_4": "0.7075",
+      "eval_Varimax_4": "0.744"
+    },
+    {
+      "target": "dx_cad_acs_dx_only",
+      "feature_set": "VARS_14_dx_only",
+      "dev_events": "1799",
+      "eval_events": "1282",
+      "dev_cv_LVEF_WMSI_2": "0.691",
+      "eval_LVEF_WMSI_2": "0.7274",
+      "dev_cv_PCA_4": "0.7253",
+      "eval_PCA_4": "0.746",
+      "dev_cv_Varimax_4": "0.7069",
+      "eval_Varimax_4": "0.7437"
+    },
+    {
+      "target": "dx_hf",
+      "feature_set": "VARS_14",
+      "dev_events": "998",
+      "eval_events": "491",
+      "dev_cv_LVEF_WMSI_2": "0.6504",
+      "eval_LVEF_WMSI_2": "0.6422",
+      "dev_cv_PCA_4": "0.691",
+      "eval_PCA_4": "0.6764",
+      "dev_cv_Varimax_4": "0.687",
+      "eval_Varimax_4": "0.6715"
+    },
+    {
+      "target": "dx_hf_dx_only",
+      "feature_set": "VARS_14_dx_only",
+      "dev_events": "995",
+      "eval_events": "491",
+      "dev_cv_LVEF_WMSI_2": "0.6493",
+      "eval_LVEF_WMSI_2": "0.6423",
+      "dev_cv_PCA_4": "0.6902",
+      "eval_PCA_4": "0.6762",
+      "dev_cv_Varimax_4": "0.686",
+      "eval_Varimax_4": "0.6713"
+    },
+    {
+      "target": "dx_hhd_htn",
+      "feature_set": "VARS_14",
+      "dev_events": "1085",
+      "eval_events": "1042",
+      "dev_cv_LVEF_WMSI_2": "0.577",
+      "eval_LVEF_WMSI_2": "0.5525",
+      "dev_cv_PCA_4": "0.6624",
+      "eval_PCA_4": "0.6439",
+      "dev_cv_Varimax_4": "0.6537",
+      "eval_Varimax_4": "0.6298"
+    },
+    {
+      "target": "dx_rhd_valvular",
+      "feature_set": "VARS_12_no_valve",
+      "dev_events": "58",
+      "eval_events": "64",
+      "dev_cv_LVEF_WMSI_2": "0.5052",
+      "eval_LVEF_WMSI_2": "0.4457",
+      "dev_cv_PCA_4": "0.7329",
+      "eval_PCA_4": "0.6928",
+      "dev_cv_Varimax_4": "0.6541",
+      "eval_Varimax_4": "0.6329"
+    },
+    {
+      "target": "dx_arrhythmia_af_dx_only",
+      "feature_set": "VARS_14_dx_only",
+      "dev_events": "27",
+      "eval_events": "32",
+      "dev_cv_LVEF_WMSI_2": "0.3719",
+      "eval_LVEF_WMSI_2": "0.5015",
+      "dev_cv_PCA_4": "0.3895",
+      "eval_PCA_4": "0.5803",
+      "dev_cv_Varimax_4": "0.4155",
+      "eval_Varimax_4": "0.4414"
+    },
+    {
+      "target": "mr_mod_sev_ge3",
+      "feature_set": "VARS_13_no_MR",
+      "dev_events": "243",
+      "eval_events": "155",
+      "dev_cv_LVEF_WMSI_2": "0.744",
+      "eval_LVEF_WMSI_2": "0.7622",
+      "dev_cv_PCA_4": "0.8822",
+      "eval_PCA_4": "0.8683",
+      "dev_cv_Varimax_4": "0.8677",
+      "eval_Varimax_4": "0.8628"
+    },
+    {
+      "target": "mr_mod_sev_ge3",
+      "feature_set": "VARS_12_no_valve",
+      "dev_events": "243",
+      "eval_events": "155",
+      "dev_cv_LVEF_WMSI_2": "0.744",
+      "eval_LVEF_WMSI_2": "0.7622",
+      "dev_cv_PCA_4": "0.8627",
+      "eval_PCA_4": "0.8448",
+      "dev_cv_Varimax_4": "0.844",
+      "eval_Varimax_4": "0.8398"
+    }
+  ],
+  "scree_parallel_14": [
+    {
+      "component": 1,
+      "observed_eigenvalue": 5.4294,
+      "horn_p95": 1.1113,
+      "variance_explained_pct": 38.78
+    },
+    {
+      "component": 2,
+      "observed_eigenvalue": 1.3891,
+      "horn_p95": 1.0858,
+      "variance_explained_pct": 9.92
+    },
+    {
+      "component": 3,
+      "observed_eigenvalue": 1.267,
+      "horn_p95": 1.0695,
+      "variance_explained_pct": 9.05
+    },
+    {
+      "component": 4,
+      "observed_eigenvalue": 1.1615,
+      "horn_p95": 1.0531,
+      "variance_explained_pct": 8.3
+    },
+    {
+      "component": 5,
+      "observed_eigenvalue": 0.9033,
+      "horn_p95": 1.0391,
+      "variance_explained_pct": 6.45
+    },
+    {
+      "component": 6,
+      "observed_eigenvalue": 0.7578,
+      "horn_p95": 1.0271,
+      "variance_explained_pct": 5.41
+    },
+    {
+      "component": 7,
+      "observed_eigenvalue": 0.7072,
+      "horn_p95": 1.0165,
+      "variance_explained_pct": 5.05
+    },
+    {
+      "component": 8,
+      "observed_eigenvalue": 0.6211,
+      "horn_p95": 1.0032,
+      "variance_explained_pct": 4.44
+    },
+    {
+      "component": 9,
+      "observed_eigenvalue": 0.5094,
+      "horn_p95": 0.9909,
+      "variance_explained_pct": 3.64
+    },
+    {
+      "component": 10,
+      "observed_eigenvalue": 0.4717,
+      "horn_p95": 0.9779,
+      "variance_explained_pct": 3.37
+    },
+    {
+      "component": 11,
+      "observed_eigenvalue": 0.3811,
+      "horn_p95": 0.9668,
+      "variance_explained_pct": 2.72
+    },
+    {
+      "component": 12,
+      "observed_eigenvalue": 0.1906,
+      "horn_p95": 0.9548,
+      "variance_explained_pct": 1.36
+    },
+    {
+      "component": 13,
+      "observed_eigenvalue": 0.1135,
+      "horn_p95": 0.943,
+      "variance_explained_pct": 0.81
+    },
+    {
+      "component": 14,
+      "observed_eigenvalue": 0.0972,
+      "horn_p95": 0.9284,
+      "variance_explained_pct": 0.69
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you reference the FENOTIPE doctoral research platform or methodological architecture during academic review, please cite the doctoral dissertation metadata below. Note: software license and public release terms are currently pending formal PI and institutional determination."
+title: "Development of a Machine Learning-Assisted Multidimensional Approach for Characterizing Cardiac Structure and Function Using Echocardiographic Data (FENOTIPE Research Ecosystem)"
+type: software
+version: "0.3.1-release-candidate"
+date-released: "2026-12-27"
+authors:
+  - family-names: "Murdiati"
+    given-names: "Sri"
+    affiliation: "Department of Cardiology and Vascular Medicine, Faculty of Medicine, Universitas Syiah Kuala, Banda Aceh, Indonesia"
+keywords:
+  - "echocardiography"
+  - "machine learning"
+  - "left ventricular ejection fraction"
+  - "mitral regurgitation"
+  - "regional wall motion"
+  - "exploratory factor analysis"
+  - "cardiac phenomapping"
+  - "FENOTIPE"
+abstract: >-
+  Bilingual (English and Bahasa Indonesia) unified research portal, academic research
+  platform, full-precision shared scientific inference engine, and operational Research
+  Workstation (compile-time separated Public Synthetic and Local/Restricted distributions)
+  representing the integrated doctoral dissertation FENOTIPE (locked computational
+  baseline FENOTIPE-LOCKED-v3.0-2026-12-26). Strictly for research, methodological
+  review, and educational demonstration; not intended for clinical diagnosis or patient care.

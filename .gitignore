@@ -1,0 +1,39 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
+
+# STRICT CLINICAL DATA & RESTRICTED ARTIFACT EXCLUSIONS (NEVER COMMIT)
+*.accdb
+*.mdb
+*.sqlite
+*.db
+*.joblib
+*.pkl
+*.npz
+*patient*
+*master_l2*
+*study1_lvef_calibration_v3*
+*study2_mr_characterization_v3*
+*study3_continuous_phenomapping_v3*
+*study1_longitudinal_pairs*
+*adjudication_case*
+*linkage_key*
+*clinical_narrative*
+*FENOTIPE_DISSERTATION_FINAL_MANUSCRIPT.docx
+*FENOTIPE_DISSERTATION_FINAL_MANUSCRIPT.pdf
+.env
+.env.*
+*.pem
+*.key
+*token*
+*secret*
+dist-local/
