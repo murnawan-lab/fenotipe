@@ -192,14 +192,25 @@ export function InteractiveFigureViewer({
     setOffset({ x: 0, y: 0 });
   }, []);
 
+  const nativeFsActiveRef = useRef(false);
+
   const toggleFullscreen = useCallback(() => {
     const next = !expanded;
     setExpanded(next);
     const el = cardRef.current;
     if (typeof document !== "undefined" && el) {
       if (next && !document.fullscreenElement && typeof el.requestFullscreen === "function") {
-        Promise.resolve(el.requestFullscreen()).catch(() => undefined);
+        Promise.resolve(el.requestFullscreen())
+          .then(() => {
+            if (document.fullscreenElement === el) {
+              nativeFsActiveRef.current = true;
+            }
+          })
+          .catch(() => {
+            nativeFsActiveRef.current = false;
+          });
       } else if (!next && document.fullscreenElement && typeof document.exitFullscreen === "function") {
+        nativeFsActiveRef.current = false;
         Promise.resolve(document.exitFullscreen()).catch(() => undefined);
       }
     }
@@ -211,6 +222,7 @@ export function InteractiveFigureViewer({
       setOffset({ x: 0, y: 0 });
       setExpanded(false);
       setIsPanning(false);
+      nativeFsActiveRef.current = false;
       return;
     }
     cardRef.current?.focus();
@@ -218,6 +230,7 @@ export function InteractiveFigureViewer({
       if (e.key === "Escape") {
         e.preventDefault();
         if (typeof document !== "undefined" && document.fullscreenElement && document.exitFullscreen) {
+          nativeFsActiveRef.current = false;
           document.exitFullscreen().catch(() => undefined);
         }
         onClose();
@@ -251,7 +264,8 @@ export function InteractiveFigureViewer({
       }
     };
     const onFsChange = () => {
-      if (typeof document !== "undefined" && !document.fullscreenElement) {
+      if (typeof document !== "undefined" && nativeFsActiveRef.current && !document.fullscreenElement) {
+        nativeFsActiveRef.current = false;
         setExpanded(false);
       }
     };

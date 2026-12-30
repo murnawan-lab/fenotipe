@@ -1897,10 +1897,14 @@ a:hover { text-decoration: underline; }
   outline: none;
 }
 .fn-lightbox-card.fn-lightbox-expanded {
+  position: fixed;
+  inset: 0;
   width: 100vw;
   height: 100vh;
+  max-width: 100vw;
   max-height: 100vh;
   border-radius: 0;
+  z-index: 121;
 }
 .fn-lightbox-head {
   display: flex;
